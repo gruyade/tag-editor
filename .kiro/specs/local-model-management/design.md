@@ -1,5 +1,7 @@
 # Design Document
 
+> 注記（onnx-gpu-inference spec による更新）: `load_variant` の `ort` セッション構築（Runtime_Library の解決、`ort` の初期化、`build_session`）は `services::ort_runtime` に移り、Windows では DirectML による GPU で動作する（登録できない環境は CPU へフォールバック）。`LoadedModel` には使用した Inference_Backend を示す `backend`（Backend_Info）が加わった。`load_variant` の入出力契約と読込異常系は変わらない。本文書中の `model_service` 内のセッション構築の記述は経緯として残す。
+
 ## Overview
 
 本機能は既存 TagEditor（Tauri v2 + Rust、`ort` による ONNX 推論タガー）の「モデル選択・取得・読み込み」を再設計し、推論結果へのタグフィルタとバッチ後タグ一覧を追加する。既存 tag-editor spec の要件 15 系（推論モデルの選択・取得・読込）を置き換え、要件 14 系（閾値採用・Tag_File 書込）をタグフィルタへ拡張する位置づけ。

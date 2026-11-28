@@ -87,19 +87,66 @@ pnpm test:e2e
 
 ### リリースタグの作成とpush
 
-バージョン更新・マージ完了後、以下でタグを作成しpushする。これを行わない限り
-`release.yml` は起動せずリリースバイナリは公開されない。
+**重要: タグを先に作成し、ブランチとタグを同時に push すること。**
+`release.yml` は `v*` タグの push で起動し、`actions/checkout@v4` が
+「タグが指すコミット」をチェックアウトしてビルドする。順序を誤ると事故になる:
+
+- **ブランチを先に push → 後からタグ作成・push**（❌ やってはいけない）:
+  タグ作成までの間はリリースが起動せず、タグ push を忘れると永久にリリースされない。
+  「後で気づいて対処」に依存する脆い運用になる。
+- **タグを先に push → ブランチ未 push**（❌ やってはいけない）:
+  タグが指すコミットがリモートに存在せず、CI がチェックアウトに失敗する（孤立タグ）。
+
+正しい手順（バージョン更新・masterへのマージ完了後、**まだ push していない状態**から）:
 
 ```bash
 git checkout master
+# 1. リリース対象コミットが確定した状態でタグを作成
 git tag -a v{version} -m "v{version}"
-git push origin v{version}
+# 2. ブランチとタグを1コマンドで同時に push（順序事故を根本的に防ぐ）
+git push origin master v{version}
 ```
 
-タグpush後、GitHub Actions の `Release` ワークフローが Windows/Linux 向けの
+`--follow-tags` を使う場合も可（annotated タグのみ push される）:
+
+```bash
+git push --follow-tags origin master
+```
+
+タグ push 後、GitHub Actions の `Release` ワークフローが Windows/Linux 向けの
 素の実行バイナリ（`tag-editor-windows-x86_64.exe` / `tag-editor-linux-x86_64`。
 インストーラではない）をビルドし、`RELEASE_NOTES.md` の内容を本文として
 GitHub Release を作成・添付する。
+
+### Release_Package（Windows DirectML 同梱 zip）の生成
+
+`release.yml` の Windows ビルドが、素の exe に加えて
+`tag-editor-windows-x86_64-directml.zip` を生成し、`release` ジョブの `files:` で添付する。
+手動の作業は不要で、タグ push で自動生成される。工程は次のとおり
+（詳細・固定値は `.kiro/specs/onnx-gpu-inference/design.md` の「配布物とリリースワークフロー」と「配布物の固定値」）:
+
+1. `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 と `Microsoft.AI.DirectML` 1.15.4 の nupkg を NuGet から取得。
+2. nupkg の SHA-256 を固定値と比較（不一致でジョブ失敗）。
+3. `tag-editor.exe`、`onnxruntime.dll`、`onnxruntime_providers_shared.dll`、`DirectML.dll`、
+   ライセンス文書（`LICENSE-*.txt` / `ThirdPartyNotices-*.txt`）を `dist/tag-editor-windows-x86_64-directml/` に配置して zip 化。
+
+注意:
+
+- 同梱ライブラリの版を上げるときは、`release.yml` の版と SHA-256 を design.md の固定値と一緒に更新する。
+- `Microsoft.AI.DirectML` の nupkg は約 200 MB で、取得に時間がかかる。
+- 初回リリースでは、タグ push 後に Actions の `Release` ジョブで zip が添付されたことを確認する。
+- `ci.yml` は zip を生成しない。
+
+### RELEASE_NOTES.md のダウンロード欄へ zip を足す
+
+Release_Package を含むリリースでは、`RELEASE_NOTES.md` の「ダウンロード」欄に zip を追記する
+（素の exe と Linux の記載は維持）:
+
+```markdown
+- Windows（GPU 推論・推奨）: `tag-editor-windows-x86_64-directml.zip`（展開して `tag-editor.exe` を実行。DirectML 対応の ONNX Runtime を同梱）
+- Windows（素の exe）: `tag-editor-windows-x86_64.exe`（ONNX Runtime を別途用意）
+- Linux: `tag-editor-linux-x86_64`
+```
 
 ---
 
@@ -171,5 +218,5 @@ GitHub Release から実行ファイルをダウンロードしてください�
 - [ ] 3ファイルのバージョン一致
 - [ ] `RELEASE_NOTES.md` 更新済み
 - [ ] マージコミットメッセージに変更点含む
-- [ ] masterへマージ・push済み
-- [ ] `v{version}` タグを作成し push 済み（リリース作成の起動条件）
+- [ ] masterへマージ済み（push は次項でタグと同時に行う）
+- [ ] `v{version}` タグを作成し、`git push origin master v{version}` でブランチとタグを同時に push 済み（先にブランチだけ push しない。リリース起動の前提）

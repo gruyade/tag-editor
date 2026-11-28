@@ -1,0 +1,120 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test": {
+      "status": "passed",
+      "failingExample": "Other(\"https://github.com/: Connection Failed: tls connection init failed: invalid peer certificate: UnknownIssuer\")",
+      "lastRunTimestamp": 1794420548091
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499336
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420505011
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420561000
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499452
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420505644
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420561522
+      }
+    ],
+    "3.1 Implement the fix": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499500
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420566592
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422338892
+      }
+    ],
+    "3.2 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499607
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422344958
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422421277
+      }
+    ],
+    "3.3 Verify preservation tests still pass": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499669
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422345529
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422422062
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794420499710
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422422765
+      },
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794448104014
+      }
+    ],
+    "3. Fix for 検査用ルート証明書の UnknownIssuer": [
+      {
+        "executionId": "c16b286e-eb55-4ab5-91bb-2fb31cff0c9d",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794422422122
+      }
+    ]
+  }
+}

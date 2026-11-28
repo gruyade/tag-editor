@@ -1,5 +1,7 @@
 # 推論・モデル結線（inference-model-wiring）Bugfix Design
 
+> 注記（onnx-gpu-inference spec による更新）: `load_variant` / `load_local_model` の `ort` セッション構築は `services::ort_runtime` に移り、Windows では DirectML による GPU で動作する（登録できない環境は CPU へフォールバック）。`LoadedModel` には使用した Inference_Backend を示す `backend`（Backend_Info）が加わった。`SessionRunner` のシグネチャと `OwnedOrtRunner` の `Send` 境界は維持される。本文書中の `LoadedModel` の構成の記述は経緯として残す。
+
 ## Overview
 
 本 bugfix は、タグ推論バッチ機能とプレビュー/サムネイル表示について、UI 層（`frontend/main.js`）と Rust コマンド層（`src-tauri/src/commands/adapters.rs`, `src-tauri/src/app.rs`, `src-tauri/src/services/*`）の結線・実装欠落に起因する 4 系統の不具合を修正する。
