@@ -35,4 +35,7 @@ pub mod cancel;
 pub mod progress;
 
 pub use cancel::CancelRegistry;
-pub use progress::{FnEmitter, ProgressEmitter, RecordingEmitter};
+pub use progress::{
+    FnEmitter, FnUpscaleEmitter, ProgressEmitter, RecordingEmitter, RecordingUpscaleEmitter,
+    RecordingUpscalerDownloadEmitter, UpscaleProgressEmitter, UpscalerDownloadEmitter,
+};

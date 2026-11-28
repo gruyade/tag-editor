@@ -34,6 +34,7 @@ pub fn compile_filter(raw: RawTagFilter) -> (TagFilter, Vec<InvalidPattern>) {
         additional,
         confidence_threshold,
         fraction_threshold,
+        normalize_booru,
     } = raw;
 
     let mut invalid: Vec<InvalidPattern> = Vec::new();
@@ -66,6 +67,7 @@ pub fn compile_filter(raw: RawTagFilter) -> (TagFilter, Vec<InvalidPattern>) {
         additional,
         confidence_threshold,
         fraction_threshold,
+        normalize_booru,
     };
 
     (filter, invalid)
@@ -223,6 +225,7 @@ mod tests {
             additional: Vec::new(),
             confidence_threshold: 0.0,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         }
     }
 
@@ -422,6 +425,7 @@ mod apply_filter_tests {
             additional: additional.iter().map(|s| s.to_string()).collect(),
             confidence_threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (f, invalid) = compile_filter(raw);
         assert!(invalid.is_empty(), "テスト用パターンが無効: {invalid:?}");

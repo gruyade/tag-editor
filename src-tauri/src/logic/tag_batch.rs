@@ -232,7 +232,7 @@ fn accumulate(
     }
 }
 
-/// 集計器を [`TagStat`] のベクタへ確定する。名前昇順で決定的に並べる。
+/// 集計器を [`TagStat`] のベクタへ確定する。出現画像数の降順、同数は名前昇順で決定的に並べる。
 fn finalize(acc: HashMap<String, StatAcc>) -> Vec<TagStat> {
     let mut stats: Vec<TagStat> = acc
         .into_values()
@@ -247,8 +247,13 @@ fn finalize(acc: HashMap<String, StatAcc>) -> Vec<TagStat> {
             image_count: a.image_count,
         })
         .collect();
-    // HashMap の非決定順を避け、名前昇順で安定化する。
-    stats.sort_by(|a, b| a.name.cmp(&b.name));
+    // HashMap の非決定順を避けるため、出現画像数の降順（出現率順）、
+    // 同数なら名前のアルファベット昇順で並べる。
+    stats.sort_by(|a, b| {
+        b.image_count
+            .cmp(&a.image_count)
+            .then_with(|| a.name.cmp(&b.name))
+    });
     stats
 }
 
@@ -297,6 +302,7 @@ mod tests {
             additional: additional.iter().map(|s| s.to_string()).collect(),
             confidence_threshold: 0.0,
             fraction_threshold: fraction,
+            normalize_booru: false,
         }
     }
 
@@ -425,6 +431,38 @@ mod tests {
         assert_eq!(a.image_count, 2);
         // 代表確信度 = (0.9 + 0.8) / 2 = 0.85。
         assert!((a.representative_confidence - 0.85).abs() < 1e-6);
+    }
+
+    #[test]
+    fn build_overview_orders_by_image_count_desc_then_name() {
+        // 出現画像数の降順、同数は名前のアルファベット昇順。
+        let batch = BatchOutcome {
+            per_image: vec![
+                outcome(
+                    &[
+                        Tag::with_confidence("b", 0.9),
+                        Tag::with_confidence("c", 0.9),
+                        Tag::with_confidence("a", 0.9),
+                    ],
+                    &[],
+                ),
+                outcome(&[Tag::with_confidence("c", 0.9)], &[]),
+                outcome(
+                    &[
+                        Tag::with_confidence("c", 0.9),
+                        Tag::with_confidence("b", 0.9),
+                    ],
+                    &[],
+                ),
+            ],
+            overview: TagOverview {
+                adopted: vec![],
+                discarded: vec![],
+            },
+        };
+        let ov = build_overview(&batch);
+        let names: Vec<&str> = ov.adopted.iter().map(|s| s.name.as_str()).collect();
+        assert_eq!(names, vec!["c", "b", "a"]);
     }
 
     #[test]
@@ -684,6 +722,7 @@ mod property_tests {
                 additional: additional.iter().cloned().collect(),
                 confidence_threshold: 0.0,
                 fraction_threshold: frac,
+                normalize_booru: false,
             };
 
             // 適用前の出現画像数を算出。
@@ -737,6 +776,7 @@ mod property_tests {
                 additional: vec![],
                 confidence_threshold: 0.0,
                 fraction_threshold: frac,
+                normalize_booru: false,
             };
             let result = apply_fraction_threshold(&per_image, &filter, 1);
             prop_assert_eq!(&result.per_image[0].adopted, &adopted);

@@ -31,6 +31,7 @@ fn raw() -> RawTagFilter {
         additional: Vec::new(),
         confidence_threshold: 0.0,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     }
 }
 

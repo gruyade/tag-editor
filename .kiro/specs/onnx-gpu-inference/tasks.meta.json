@@ -1,0 +1,727 @@
+{
+  "pbtResults": {
+    "1.3 結果 DTO のシリアライズ往復のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1794457974857
+    }
+  },
+  "executionHistory": {
+    "1.1 `Cargo.toml` の依存を更新": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457237828
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457246015
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457562453
+      }
+    ],
+    "1.2 `models.rs` に DTO と `InferenceBackend` を追加": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457237954
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457567269
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457810158
+      }
+    ],
+    "1.3 結果 DTO のシリアライズ往復のプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238031
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457813933
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458256810
+      }
+    ],
+    "2.1 `services::ort_runtime` を実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238092
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457814431
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458258421
+      }
+    ],
+    "2.2 `model_service` を `ort_runtime` へ置き換え": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238155
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458261691
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458465239
+      }
+    ],
+    "2.3 `SessionRunner::device()` と結果への反映": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238216
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458472678
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458563107
+      }
+    ],
+    "2.4 EP 選択のプロパティテストと単体テスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238329
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458569973
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458899577
+      }
+    ],
+    "3.1 カタログと `UpscalerSource` を更新": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238388
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457815229
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458258116
+      }
+    ],
+    "3.2 取得時の SHA-256 検証を実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238449
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458262245
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458466334
+      }
+    ],
+    "3.3 カタログと取得のプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238518
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458472768
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458563705
+      }
+    ],
+    "4.1 `logic::upscale_tiles` を実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238575
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457567364
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457810236
+      }
+    ],
+    "4.2 `resize_dims_for_mode` を `upscale_geom` へ追加": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238641
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457567531
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457810472
+      }
+    ],
+    "4.3 タイル計画のプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238699
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457815603
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458257320
+      }
+    ],
+    "5.1 入力形状の分類・8 ビット変換・組み込みエンジンを実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238787
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458262792
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458465786
+      }
+    ],
+    "5.2 `TileRunner` とタイル推論を実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238844
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458472845
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458564271
+      }
+    ],
+    "5.3 `OnnxUpscaler`・`ModelSource`・Registry・GPU から CPU への切替えを実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238902
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458570048
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458899416
+      }
+    ],
+    "5.4 入力形状・8 ビット変換・ロードのプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457238970
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458905966
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459101534
+      }
+    ],
+    "5.5 タイル推論のプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239030
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458906051
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459101636
+      }
+    ],
+    "5.6 エンジン出力と GPU から CPU への切替えのプロパティテスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239085
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458906166
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459102165
+      }
+    ],
+    "5.7 エンジンの単体テスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239144
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458906665
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459102937
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239203
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474883601
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475467803
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475578163
+      }
+    ],
+    "7.1 `Upscaler::prepare` / `backend` を追加": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239280
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458472953
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458564863
+      }
+    ],
+    "7.2 ジョブへ Prepare_Step とデバイス報告を配線": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239332
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458907490
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459103606
+      }
+    ],
+    "7.3 Prepare_Step のプロパティテストと単体テスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239390
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459206405
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459360481
+      }
+    ],
+    "7.4 `run_upscale` へ Heartbeat を実装": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239445
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458570151
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458900174
+      }
+    ],
+    "7.5 Heartbeat のプロパティテストと単体テスト": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239510
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459113366
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459202965
+      }
+    ],
+    "8.1 `app.rs` の Registry を実 Registry へ置き換え": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239566
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459207146
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459359970
+      }
+    ],
+    "8.2 起動配線の確認": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239667
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459365082
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459534117
+      }
+    ],
+    "8.3 フロントエンドの推論デバイス表示": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239726
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459365176
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459534919
+      }
+    ],
+    "9.1 リリースワークフローに Release_Package を追加": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239774
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457568098
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457810765
+      }
+    ],
+    "9.2 README を更新": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239827
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459365441
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459535266
+      }
+    ],
+    "9.3 ローカル E2E（`#[ignore]`）を追加し、この PC で実行する": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457239948
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459540319
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474883692
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474890993
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475091515
+      }
+    ],
+    "10.1 `pth-upscaler-inference` の廃止注記": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457240008
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457246389
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457562837
+      }
+    ],
+    "10.2 `upscaler-model-management` / `folder-upscaling` / `local-model-management` / `inference-model-wiring` への注記": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457240067
+      },
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459540420
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474883746
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474891069
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475091885
+      }
+    ],
+    "11.1 確定仕様に基づくコード・テストの整理": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457240130
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474883855
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475099197
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475464625
+      }
+    ],
+    "12. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794457240193
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794474883909
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475578602
+      },
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475775114
+      }
+    ],
+    "1. 依存・DTO・基盤": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458256894
+      }
+    ],
+    "4. タイル計画と寸法関数": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458257381
+      }
+    ],
+    "3. カタログの ONNX 化と SHA-256 検証": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458563763
+      }
+    ],
+    "2. 共通モジュール `ort_runtime` と Tagger の置換": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794458899633
+      }
+    ],
+    "5. Onnx_Upscaler・タイル推論・Registry": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459102989
+      }
+    ],
+    "7. Prepare_Step・デバイス報告・Heartbeat": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459360543
+      }
+    ],
+    "8. アプリへの配線とフロントエンド": [
+      {
+        "executionId": "1bb64cea-93f9-4096-902f-0a9886eac89f",
+        "chatSessionId": "sess_8a2ba773-6eac-42c3-baee-099ffe3242f5",
+        "timestamp": 1794459534976
+      }
+    ],
+    "9. 配布・README・ローカル E2E": [
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475091603
+      }
+    ],
+    "10. 既存 spec への注記": [
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475091946
+      }
+    ],
+    "11. マージ前整理": [
+      {
+        "executionId": "cd28b6d5-8961-4d0f-8f5c-082ae5e4882e",
+        "chatSessionId": "sess_d8ca8846-1ff4-4a82-86f7-223a6983ec1a",
+        "timestamp": 1794475464729
+      }
+    ]
+  }
+}

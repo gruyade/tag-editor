@@ -46,6 +46,7 @@ fn raw_filter_strategy() -> impl Strategy<Value = RawTagFilter> {
             additional: Vec::new(),
             confidence_threshold: ct,
             fraction_threshold: ft,
+            normalize_booru: false,
         })
 }
 
@@ -145,6 +146,7 @@ fn representative_send_keep_and_exclude_inclusion() {
         additional: Vec::new(),
         confidence_threshold: 0.5,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     };
 
     // keep へ送出（既存 "solo" と大小違い + 新規 " Long_Hair "）。

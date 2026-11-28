@@ -17,9 +17,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use crate::commands::progress::ProgressEmitter;
+use crate::commands::progress::{ProgressEmitter, UpscaleProgressEmitter, UpscalerDownloadEmitter};
 use crate::commands::CancelRegistry;
 use crate::models::{LoadedModel, Progress};
+use crate::services::onnx_upscaler::CatalogUpscalerRegistry;
+use crate::services::upscale_service::UpscalerRegistry;
+use crate::services::upscaler_catalog::builtin_upscaler_catalog;
+use crate::services::upscaler_download::{ActiveDownloads, UreqWeightFetcher, WeightFetcher};
 
 /// 進捗イベントをフロントエンドへ送出するイベント名。
 ///
@@ -46,6 +50,43 @@ pub fn emit_inference_complete(app: &tauri::AppHandle, result: &crate::models::I
     let _ = app.emit(COMPLETE_EVENT, result);
 }
 
+/// Folder_Upscaling の進捗イベント名（要件 11.2）。
+///
+/// フロントエンドは `window.__TAURI__.event.listen("upscale://progress", ...)` で
+/// [`crate::models::UpscaleProgress`] を購読する（現在ファイルパスを含む）。既存の
+/// 推論進捗（[`PROGRESS_EVENT`]）とはイベント名・ペイロード DTO を分ける
+/// （設計判断: 既存 `Progress`／推論イベントを不変に保つ）。
+pub const UPSCALE_PROGRESS_EVENT: &str = "upscale://progress";
+
+/// Folder_Upscaling の完了イベント名（要件 11.10, 14.7）。
+///
+/// [`crate::commands::adapters::start_upscale`] はバックグラウンドスレッドで
+/// 実行するため戻り値で [`crate::models::UpscaleReport`] を返せない。処理完了時に
+/// このイベントで結果を emit し、フロントエンドは
+/// `window.__TAURI__.event.listen("upscale://complete", ...)` で購読する。
+/// Preflight 拒否時は Running へ遷移させず、同じイベントでエラー情報を届ける。
+pub const UPSCALE_COMPLETE_EVENT: &str = "upscale://complete";
+
+/// Folder_Upscaling の完了結果をフロントエンドへ送出する（要件 11.10, 14.7）。
+///
+/// Preflight 拒否など全体エラーの場合は [`crate::error::AppError`] を、
+/// それ以外は [`crate::models::UpscaleReport`]（対象 0 件の総数 0 Report を含む）を
+/// emit する。送出失敗は握りつぶす（完了通知の欠落は処理そのものを止めない）。
+pub fn emit_upscale_complete(
+    app: &tauri::AppHandle,
+    result: &crate::AppResult<crate::models::UpscaleReport>,
+) {
+    use tauri::Emitter;
+    match result {
+        Ok(report) => {
+            let _ = app.emit(UPSCALE_COMPLETE_EVENT, report);
+        }
+        Err(err) => {
+            let _ = app.emit(UPSCALE_COMPLETE_EVENT, err);
+        }
+    }
+}
+
 /// `tauri::AppHandle` を包み、[`ProgressEmitter::emit`] で進捗をフロントエンドへ
 /// 送出するエミッタ（要件 16.7, 17.6）。
 ///
@@ -68,6 +109,57 @@ impl ProgressEmitter for TauriProgressEmitter {
         use tauri::Emitter;
         // 送出失敗は握りつぶす（進捗の欠落は処理継続を妨げない）。
         let _ = self.app.emit(PROGRESS_EVENT, progress);
+    }
+}
+
+/// `tauri::AppHandle` を包み、[`UpscaleProgressEmitter::emit`] で Folder_Upscaling の
+/// 進捗を `upscale://progress` へ送出するエミッタ（要件 11.2）。
+///
+/// [`TauriProgressEmitter`] と同方針で、実 `AppHandle::emit` を要するためアプリ層に
+/// 置く。送出失敗は握りつぶす（進捗の欠落は処理継続を妨げない）。
+pub struct TauriUpscaleProgressEmitter {
+    app: tauri::AppHandle,
+}
+
+impl TauriUpscaleProgressEmitter {
+    /// `AppHandle` からエミッタを生成する。
+    pub fn new(app: tauri::AppHandle) -> Self {
+        Self { app }
+    }
+}
+
+impl UpscaleProgressEmitter for TauriUpscaleProgressEmitter {
+    fn emit(&mut self, progress: crate::models::UpscaleProgress) {
+        use tauri::Emitter;
+        let _ = self.app.emit(UPSCALE_PROGRESS_EVENT, progress);
+    }
+}
+
+/// アップスケーラー重み取得の進捗イベント名（要件 4.1, 5.4）。
+///
+/// ペイロードは [`crate::models::UpscalerDownloadProgress`]。`upscale://progress`
+/// とはイベント名・DTO を分ける。
+pub const UPSCALER_DOWNLOAD_EVENT: &str = "upscaler://download-progress";
+
+/// `tauri::AppHandle` を包み、[`UpscalerDownloadEmitter::emit`] で重み取得の進捗を
+/// `upscaler://download-progress` へ送出するエミッタ（要件 4.1, 5.4）。
+///
+/// 送出失敗は握りつぶす（進捗の欠落は処理継続を妨げない）。
+pub struct TauriUpscalerDownloadEmitter {
+    app: tauri::AppHandle,
+}
+
+impl TauriUpscalerDownloadEmitter {
+    /// `AppHandle` からエミッタを生成する。
+    pub fn new(app: tauri::AppHandle) -> Self {
+        Self { app }
+    }
+}
+
+impl UpscalerDownloadEmitter for TauriUpscalerDownloadEmitter {
+    fn emit(&mut self, progress: crate::models::UpscalerDownloadProgress) {
+        use tauri::Emitter;
+        let _ = self.app.emit(UPSCALER_DOWNLOAD_EVENT, progress);
     }
 }
 
@@ -118,6 +210,24 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(Arc::new(CancelRegistry::new()))
         .manage(ModelSessionState::default())
+        // Folder_Upscaling の Registry は setup で実 Registry（CatalogUpscalerRegistry）を
+        // 構築して manage する（list_upscalers / start_upscale が State として参照する）。
+        .setup(|app| {
+            use tauri::Manager;
+            // データフォルダ基準で重み保存先を解決し、組み込みカタログ全体を登録する。
+            // トレイトオブジェクトを Arc で共有し、長時間処理のスレッド move に備える。
+            let base_dir = crate::commands::adapters::resolve_base_dir(app.handle());
+            let registry: Arc<dyn UpscalerRegistry> = Arc::new(CatalogUpscalerRegistry::new(
+                &base_dir,
+                &builtin_upscaler_catalog(),
+            ));
+            app.manage(registry);
+            Ok(())
+        })
+        // アップスケーラー重み取得（要件 4.1, 5.3）。実トランスポートと id 単位の排他を
+        // start_upscale / spawn_upscaler_download が State として共有する。
+        .manage::<Arc<dyn WeightFetcher>>(Arc::new(UreqWeightFetcher::new()))
+        .manage(Arc::new(ActiveDownloads::new()))
         .invoke_handler(tauri::generate_handler![
             // FileService（要件 1, 2）
             crate::commands::adapters::list_images,
@@ -127,10 +237,13 @@ pub fn run() {
             crate::commands::adapters::get_preview_path,
             crate::commands::adapters::read_tag_file,
             crate::commands::adapters::write_tag_file,
+            crate::commands::adapters::load_inference_settings,
+            crate::commands::adapters::save_inference_settings,
             // TagService（要件 3, 6, 12）
             crate::commands::adapters::bulk_add_tags,
             crate::commands::adapters::bulk_remove_tags,
             crate::commands::adapters::dedup_tags,
+            crate::commands::adapters::normalize_booru_tags,
             crate::commands::adapters::aggregate_tags,
             crate::commands::adapters::filter_images,
             // SortService（要件 7, 9, 10）
@@ -162,6 +275,11 @@ pub fn run() {
             crate::commands::adapters::convert_path,
             // キャンセル（要件 17.7）
             crate::commands::adapters::cancel_operation,
+            // Folder_Upscaling（要件 6.1, 11.1, 11.2）
+            crate::commands::adapters::list_upscalers,
+            crate::commands::adapters::start_upscale,
+            // アップスケーラー重みの明示ダウンロード（要件 5.1〜5.9）
+            crate::commands::adapters::spawn_upscaler_download,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TagEditor application");

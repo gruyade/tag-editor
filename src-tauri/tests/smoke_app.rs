@@ -50,6 +50,7 @@ fn threshold_filter(threshold: f32) -> tag_editor_core::models::TagFilter {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         });
     filter
 }
@@ -119,6 +120,33 @@ fn app_registers_new_inference_and_model_commands_in_generate_handler() {
     }
 }
 
+/// (upscaler-model-management 要件 4.1, 5.3) `spawn_upscaler_download` が
+/// `generate_handler!` に登録され、取得用 State（`WeightFetcher` / `ActiveDownloads`）が
+/// `manage` されていることを確認する。`cancel_operation` は流用のため登録のまま。
+#[test]
+fn app_registers_spawn_upscaler_download_and_manages_download_state() {
+    let app = read_tauri_source("src/app.rs");
+    let handler_body = generate_handler_body(&app);
+    for expected in [
+        "spawn_upscaler_download",
+        "start_upscale",
+        "cancel_operation",
+    ] {
+        assert!(
+            handler_body.contains(expected),
+            "generate_handler! に {expected} が登録されていない: {handler_body}"
+        );
+    }
+    assert!(
+        app.contains(".manage::<Arc<dyn WeightFetcher>>(") && app.contains("UreqWeightFetcher"),
+        "app.rs で Arc<dyn WeightFetcher>(UreqWeightFetcher) が manage されていない"
+    );
+    assert!(
+        app.contains(".manage(Arc::new(ActiveDownloads::new()))"),
+        "app.rs で ActiveDownloads が manage されていない"
+    );
+}
+
 /// (要件 2.4) `ModelSessionState` が `tauri::Builder` で `manage` されている
 /// ことを確認する。
 #[test]
@@ -129,6 +157,35 @@ fn app_manages_model_session_state() {
             || (app.contains(".manage(") && app.contains("ModelSessionState")),
         "app.rs で ModelSessionState が manage されていない"
     );
+}
+
+/// (onnx-gpu-inference 要件 10.4, 10.5) 組み込みカタログから
+/// `CatalogUpscalerRegistry` を構築でき、全 id が `get` で解決され、
+/// `list` がカタログと同数・同順で返ることを確認する。
+/// 一時ディレクトリ（重みファイル未配置）でも構築が成功することも担保する。
+#[test]
+fn catalog_upscaler_registry_resolves_all_builtin_catalog_ids() {
+    use tag_editor_core::services::onnx_upscaler::CatalogUpscalerRegistry;
+    use tag_editor_core::services::upscale_service::UpscalerRegistry;
+    use tag_editor_core::services::upscaler_catalog::builtin_upscaler_catalog;
+
+    let dir = tempfile::tempdir().unwrap();
+    let catalog = builtin_upscaler_catalog();
+    assert!(!catalog.is_empty(), "組み込みカタログが空");
+
+    let registry = CatalogUpscalerRegistry::new(dir.path(), &catalog);
+
+    let listed: Vec<String> = registry.list().into_iter().map(|i| i.name).collect();
+    let ids: Vec<String> = catalog.iter().map(|v| v.id.clone()).collect();
+    assert_eq!(listed, ids, "list がカタログの id と順序に一致しない");
+
+    for id in &ids {
+        let engine = registry
+            .get(id)
+            .unwrap_or_else(|| panic!("id {id} が Registry で解決できない"));
+        assert_eq!(engine.name(), id);
+    }
+    assert!(registry.get("__unknown__").is_none());
 }
 
 /// `tauri::generate_handler![...]` マクロ呼び出しの `[...]` 内側テキストを

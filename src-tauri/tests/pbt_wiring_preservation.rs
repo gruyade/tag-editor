@@ -70,6 +70,7 @@ fn threshold_filter(threshold: f32) -> TagFilter {
         additional: Vec::new(),
         confidence_threshold: threshold,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     });
     filter
 }

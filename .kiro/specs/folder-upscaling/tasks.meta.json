@@ -1,0 +1,1112 @@
+{
+  "pbtResults": {
+    "3.2 自然順のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1790339064041
+    },
+    "4.2 設定妥当性のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1790339093656
+    },
+    "2.2 Scale_By 寸法計算のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1790339329711
+    },
+    "2.5 Scale_To リサイズ寸法のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1790339344782
+    },
+    "4.5 Output_File 名導出のプロパティテスト": {
+      "status": "passed",
+      "lastRunTimestamp": 1790339469452
+    }
+  },
+  "executionHistory": {
+    "1.1 純粋ロジックモジュールの雛形を追加": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337785897
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337796823
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338084210
+      }
+    ],
+    "1.2 Folder_Upscaling の DTO・ドメインモデルを定義": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786026
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337796891
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338084151
+      }
+    ],
+    "2.1 Scale_By 寸法計算を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786079
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338098016
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338405350
+      }
+    ],
+    "2.2 Scale_By 寸法計算のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786207
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339235455
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339365428
+      }
+    ],
+    "2.3 Scale_To の倍率・リサイズ寸法を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786261
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338098070
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338405465
+      }
+    ],
+    "2.4 Scale_To 倍率のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786327
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339236398
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339368665
+      }
+    ],
+    "2.5 Scale_To リサイズ寸法のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786378
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339237390
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339366867
+      }
+    ],
+    "2.6 Crop_To_Fit 中央切り出し座標を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786429
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338098124
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338405622
+      }
+    ],
+    "2.7 Crop_To_Fit 座標のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786485
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339238757
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339367823
+      }
+    ],
+    "2.8 画素混合を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786538
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338098200
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338405553
+      }
+    ],
+    "2.9 画素混合のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786594
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339239491
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339364525
+      }
+    ],
+    "3.1 Natural_Name_Order を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786702
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338098261
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338405672
+      }
+    ],
+    "3.2 自然順のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786758
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338937945
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339227858
+      }
+    ],
+    "4.1 設定妥当性検証を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786817
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338415714
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338815520
+      }
+    ],
+    "4.2 設定妥当性のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337786959
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338938570
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339225838
+      }
+    ],
+    "4.3 パス正規化と Output_File 名導出を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787123
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338415824
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339229631
+      }
+    ],
+    "4.4 パス正規化・同一入出力拒否のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787187
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339373148
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339487149
+      }
+    ],
+    "4.5 Output_File 名導出のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787241
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339373868
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339486274
+      }
+    ],
+    "5.1 Upscaler / UpscalerRegistry トレイトを定義": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787400
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338415924
+      },
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338815646
+      }
+    ],
+    "5.2 テスト用モック Upscaler と Registry を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787469
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338935551
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339226466
+      }
+    ],
+    "6.1 enumerate_targets を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787603
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790338936490
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339228849
+      }
+    ],
+    "6.2 列挙述語のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787776
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339494474
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339762414
+      }
+    ],
+    "6.3 列挙のエラー系ユニットテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787842
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339495518
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339763738
+      }
+    ],
+    "7.1 preflight を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337787893
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339492624
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339760578
+      }
+    ],
+    "7.2 対象確定（生成物を入力へ足さない）のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788051
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339773479
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340072214
+      }
+    ],
+    "7.3 衝突固定・再実行安全のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788243
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339772600
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340069350
+      }
+    ],
+    "7.4 Preflight 失敗の副作用ゼロのプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788401
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339771641
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340070801
+      }
+    ],
+    "7.5 Preflight のエッジ・エラー系ユニットテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788481
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340091615
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340263104
+      }
+    ],
+    "8.1 atomic_write を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788536
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339493576
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339762927
+      }
+    ],
+    "8.2 Atomic_Write 全か無かのプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788592
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339770242
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340072895
+      }
+    ],
+    "9.1 process_one_image を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788661
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339769372
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340068412
+      }
+    ],
+    "9.2 色モード正規化・アルファ扱いのプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788735
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340270445
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340574602
+      }
+    ],
+    "9.3 実画像デコードの統合ユニットテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788805
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340269343
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340575993
+      }
+    ],
+    "10.1 run_upscale を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788861
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340268401
+      },
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340576749
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933791897
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933796437
+      }
+    ],
+    "10.2 結末分類・キャンセル境界のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788918
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933770324
+      }
+    ],
+    "10.3 進捗系列単調性のプロパティテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337788994
+      }
+    ],
+    "11. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789069
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934022074
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934028470
+      }
+    ],
+    "12.1 list_upscalers コマンドを実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789156
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933879968
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933887346
+      }
+    ],
+    "12.2 start_upscale コマンドを実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789212
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933880903
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933888280
+      }
+    ],
+    "12.3 cancel_operation を再利用配線": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789265
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933881652
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933889024
+      }
+    ],
+    "12.4 コマンド配線の統合スモークテスト": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789350
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934064417
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934402287
+      }
+    ],
+    "13.1 Folder_Upscaling パネルを実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789460
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934063352
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934676765
+      }
+    ],
+    "13.2 Upscaler 一覧と Ready 表示を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789531
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934681974
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934787548
+      }
+    ],
+    "13.3 進捗・現在ファイル・実行状態遷移を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789602
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934793227
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934971150
+      }
+    ],
+    "13.4 Operation_Report 表示と再実行状態保持を実装": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789657
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934976066
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790935998404
+      }
+    ],
+    "14. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "bbb0d409-241b-45aa-97fd-ba2350c027dc",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790337789758
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790936006329
+      },
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790936195813
+      }
+    ],
+    "5. Upscaler トレイト・モック・Registry": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339226522
+      }
+    ],
+    "3. 純粋ロジック: 自然順比較（natural_order）": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339227923
+      }
+    ],
+    "2. 純粋ロジック: 寸法計算・中央切り出し・画素混合（upscale_geom）": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339368728
+      }
+    ],
+    "4. 設定検証とパス導出（純粋関数）": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339487228
+      }
+    ],
+    "6. フォルダ列挙（enumerate_targets）": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790339763815
+      }
+    ],
+    "8. Atomic_Write": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340072980
+      }
+    ],
+    "7. Preflight フェーズ": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340263187
+      }
+    ],
+    "9. 個別画像処理（process_one_image）": [
+      {
+        "executionId": "bdc1c06b-2186-4342-8fd0-9ba0cd4bcbdf",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790340576051
+      }
+    ],
+    "10. run_upscale オーケストレーション": [
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790933796520
+      }
+    ],
+    "12. コマンド境界アダプタ": [
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790934402358
+      }
+    ],
+    "13. フロントエンド UI（frontend/）": [
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790935998495
+      }
+    ],
+    "1. モジュール骨格と DTO/モデル定義": [
+      {
+        "executionId": "3a4ab4ae-4442-4bc1-9f3c-df0be5f483c8",
+        "chatSessionId": "sess_2a65a2cd-c1b4-49d5-8fb6-66476b9d700c",
+        "timestamp": 1790936215878
+      }
+    ],
+    "15.1 scale_by_dims に max(1, …) 補正を実装": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382240992
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382250929
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382305107
+      }
+    ],
+    "15.2 pbt_scale_by_dims.rs のプロパティテストと回帰ファイルを更新": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241081
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382309960
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382387376
+      }
+    ],
+    "16.1 Scale_To の寸法計算ロジックを実装": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241174
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382310636
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382388069
+      }
+    ],
+    "16.2 設定検証で目標寸法の 0 を許容し両方 0 を拒否": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241259
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382393118
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382500549
+      }
+    ],
+    "16.3 パイプラインとコマンド境界へ結線": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241349
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382509970
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382637492
+      }
+    ],
+    "16.4 Scale_To 倍率のプロパティテストを更新": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241444
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382393792
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382501324
+      }
+    ],
+    "16.5 Crop_To_Fit 有効時のリサイズ寸法・切り出し座標のプロパティテストを更新": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241492
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382395012
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382502566
+      }
+    ],
+    "16.6 Scale_To 引き伸ばしと片方 0 フィットのプロパティテストを追加": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241619
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382395759
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382502712
+      }
+    ],
+    "16.7 設定妥当性のプロパティテストを更新": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241747
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382510580
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382637867
+      }
+    ],
+    "17.1 目標幅/高さ入力で 0 を許容し Crop_To_Fit を連動無効化": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241833
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382660753
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794383907511
+      }
+    ],
+    "17.2 Playwright テストを追加": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382241965
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794383908266
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794406845331
+      }
+    ],
+    "18. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382242029
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794406845865
+      },
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794407779818
+      }
+    ],
+    "15. Scale_By の出力寸法 1 未満補正（仕様変更）": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382387432
+      }
+    ],
+    "16. Scale_To の 0 許容・片方 0 フィット・引き伸ばし（仕様変更）": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794382637926
+      }
+    ],
+    "17. フロントエンドの目標幅/高さ 0 許容": [
+      {
+        "executionId": "32b92ef9-e51d-447f-8ab3-096154af8a78",
+        "chatSessionId": "sess_7e4b8072-f1fe-4fb5-9a39-49758e856427",
+        "timestamp": 1794406845421
+      }
+    ]
+  }
+}

@@ -84,6 +84,7 @@ proptest! {
             additional: additional.clone(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         // 生成器はメタ文字を含まないため無効パターンは出ない前提。
@@ -125,6 +126,7 @@ fn empty_predicted_still_adopts_additional() {
         additional: vec!["extra1".to_string(), "extra2".to_string()],
         confidence_threshold: 1.0,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     };
     let (filter, invalid) = compile_filter(raw);
     assert!(invalid.is_empty());
@@ -147,6 +149,7 @@ fn additional_adopted_even_if_matching_exclude() {
         additional: vec!["banned".to_string()],
         confidence_threshold: 0.0,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     };
     let (filter, invalid) = compile_filter(raw);
     assert!(invalid.is_empty());
