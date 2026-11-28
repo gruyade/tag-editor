@@ -194,7 +194,9 @@ mod tests {
             AppErrorKind::NotFound
         );
         assert_eq!(
-            save_inference_settings(&missing, &sample()).unwrap_err().kind,
+            save_inference_settings(&missing, &sample())
+                .unwrap_err()
+                .kind,
             AppErrorKind::NotFound
         );
     }

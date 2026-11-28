@@ -7,8 +7,8 @@
 
 pub mod caption_service; // タスク 13.5: 孤立キャプション特定・削除のファイル I/O 結線（要件 11.1〜11.4）
 pub mod file_service; // タスク 10/11: 列挙・サムネイル・プレビュー・Tag_File 読み書き
-pub mod inference_settings; // フォルダ単位の推論設定（Tag_Filter 等）の保存・読込
 pub mod inference_service; // タスク 16.1: 前処理と ort セッション推論（要件 14.1）
+pub mod inference_settings; // フォルダ単位の推論設定（Tag_Filter 等）の保存・読込
 pub mod model_service; // タスク 17.1: モデル一覧と ONNX フィルタ（要件 15.1, 15.5）
 pub mod onnx_upscaler; // onnx-gpu-inference: 入力形状分類・8 ビット変換・組み込みエンジン
 pub mod ort_runtime; // onnx-gpu-inference: ONNX Runtime 初期化・EP 選択・セッション構築

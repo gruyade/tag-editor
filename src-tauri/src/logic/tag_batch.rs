@@ -447,7 +447,13 @@ mod tests {
                     &[],
                 ),
                 outcome(&[Tag::with_confidence("c", 0.9)], &[]),
-                outcome(&[Tag::with_confidence("c", 0.9), Tag::with_confidence("b", 0.9)], &[]),
+                outcome(
+                    &[
+                        Tag::with_confidence("c", 0.9),
+                        Tag::with_confidence("b", 0.9),
+                    ],
+                    &[],
+                ),
             ],
             overview: TagOverview {
                 adopted: vec![],
