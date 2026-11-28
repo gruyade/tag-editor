@@ -73,6 +73,84 @@ jobs:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
 
+      # --- Windows: DirectML 同梱の Release_Package（zip）---
+      # 固定値は .kiro/specs/onnx-gpu-inference/design.md「配布物の固定値」と一致させる。
+      # 取得物の SHA-256 が不一致ならジョブを失敗させる。
+      - name: Build Release_Package (Windows DirectML)
+        if: matrix.name == 'windows'
+        shell: pwsh
+        env:
+          ORT_VERSION: "1.24.4"
+          ORT_NUPKG_SHA256: "57e9f11b73437bef7a309496135d4c1f96b1a8e9ddba60013fa27bfc1d788681"
+          DML_VERSION: "1.15.4"
+          DML_NUPKG_SHA256: "4e7cb7ddce8cf837a7a75dc029209b520ca0101470fcdf275c1f49736a3615b9"
+          ORT_DLL_SHA256: "e7eedec6a6f26dc39dc948276a75ef6d2bee3fff944d874ceed0bbd3b97bff40"
+          ORT_SHARED_DLL_SHA256: "265c8daf29637cb259cac8be9f08f2cd45f3883f0f0e4949cbfddd5b4cbec3b6"
+          DML_DLL_SHA256: "9c9e6d822561c6c41b90e6994b3e8857cf1d66dbfb1e0c4c799c7c89b4e92da1"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          function Assert-Sha256($path, $expected) {
+            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) {
+              throw "SHA-256 mismatch for ${path}: expected $expected, actual $actual"
+            }
+            Write-Host "SHA-256 OK: $path"
+          }
+
+          function Save-Nupkg($id, $version, $out) {
+            $url = "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg"
+            Invoke-WebRequest -Uri $url -OutFile $out
+          }
+
+          function Expand-Entry($zipPath, $entryName, $dest) {
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $zipPath).Path)
+            try {
+              $entry = $zip.GetEntry($entryName)
+              if ($null -eq $entry) { throw "Entry not found in ${zipPath}: $entryName" }
+              [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
+            } finally { $zip.Dispose() }
+          }
+
+          $work = Join-Path $env:RUNNER_TEMP 'nupkg'
+          New-Item -ItemType Directory -Force -Path $work | Out-Null
+          $ortPkg = Join-Path $work 'ort.nupkg'
+          $dmlPkg = Join-Path $work 'dml.nupkg'
+          Save-Nupkg 'microsoft.ml.onnxruntime.directml' $env:ORT_VERSION $ortPkg
+          Save-Nupkg 'microsoft.ai.directml' $env:DML_VERSION $dmlPkg
+          Assert-Sha256 $ortPkg $env:ORT_NUPKG_SHA256
+          Assert-Sha256 $dmlPkg $env:DML_NUPKG_SHA256
+
+          $pkgName = 'tag-editor-windows-x86_64-directml'
+          $pkgDir = Join-Path 'dist' $pkgName
+          New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+          Copy-Item 'dist/tag-editor-windows-x86_64.exe' (Join-Path $pkgDir 'tag-editor.exe')
+
+          Expand-Entry $ortPkg 'runtimes/win-x64/native/onnxruntime.dll' (Join-Path $pkgDir 'onnxruntime.dll')
+          Expand-Entry $ortPkg 'runtimes/win-x64/native/onnxruntime_providers_shared.dll' (Join-Path $pkgDir 'onnxruntime_providers_shared.dll')
+          Expand-Entry $dmlPkg 'bin/x64-win/DirectML.dll' (Join-Path $pkgDir 'DirectML.dll')
+          Expand-Entry $ortPkg 'LICENSE' (Join-Path $pkgDir 'LICENSE-onnxruntime.txt')
+          Expand-Entry $ortPkg 'ThirdPartyNotices.txt' (Join-Path $pkgDir 'ThirdPartyNotices-onnxruntime.txt')
+          Expand-Entry $dmlPkg 'LICENSE.txt' (Join-Path $pkgDir 'LICENSE-DirectML.txt')
+          Expand-Entry $dmlPkg 'ThirdPartyNotices.txt' (Join-Path $pkgDir 'ThirdPartyNotices-DirectML.txt')
+
+          Assert-Sha256 (Join-Path $pkgDir 'onnxruntime.dll') $env:ORT_DLL_SHA256
+          Assert-Sha256 (Join-Path $pkgDir 'onnxruntime_providers_shared.dll') $env:ORT_SHARED_DLL_SHA256
+          Assert-Sha256 (Join-Path $pkgDir 'DirectML.dll') $env:DML_DLL_SHA256
+
+          Compress-Archive -Path (Join-Path $pkgDir '*') -DestinationPath "dist/$pkgName.zip" -Force
+          # zip 化後はフォルダを残さない（アーティファクトは zip のみ）
+          Remove-Item -Recurse -Force $pkgDir
+
+      - name: Upload Release_Package artifact
+        if: matrix.name == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tag-editor-windows-x86_64-directml.zip
+          path: dist/tag-editor-windows-x86_64-directml.zip
+          if-no-files-found: error
+
   release:
     name: Publish GitHub Release
     needs: build
@@ -96,4 +174,5 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             dist/tag-editor-windows-x86_64.exe
+            dist/tag-editor-windows-x86_64-directml.zip
             dist/tag-editor-linux-x86_64

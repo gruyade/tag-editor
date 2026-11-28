@@ -38,9 +38,26 @@ tauri-plugin-dialog = "2"
 # ONNX Runtime inference (WD14 / ML-Danbooru models)。
 # load-dynamic: 実行時に共有ライブラリをロードする（リンク時にネイティブ
 # ライブラリを要求しないため、バイナリ/テストのリンクが可能になる）。
-ort = { version = "2.0.0-rc.10", default-features = false, features = ["load-dynamic"] }
+# 版を `=2.0.0-rc.13` に固定する理由: rc 系は版間で API が変わるため、`^` 範囲だと
+# cargo update で意図せず別の rc に上がりビルドが壊れる。`api-N` feature は有効にしない。
+# 推論は ONNX 化した モデルを ort で実行する方針で、candle は使わない。
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["load-dynamic"] }
+# モデルファイルの SHA-256 検証用。ort 等が推移的に使っている版と同一にして直接依存へ昇格する。
+sha2 = "=0.10.9"
 # HuggingFace model download
 hf-hub = { version = "0.4", default-features = false, features = ["ureq", "rustls-tls"] }
+# アップスケール重みの取得（GitHub Releases の任意 HTTPS URL）。hf-hub が既に
+# 推移的に使っている ureq と同一版を直接依存へ昇格する（Cargo.lock の版は不変）。
+# native-certs: OS 証明書ストアのルートを信頼する。社内プロキシやウイルス対策ソフトの
+# TLS 検査は OS ストアに登録した独自ルートで証明書を再署名するため、webpki-roots のみでは
+# UnknownIssuer になる。Cargo のフィーチャ統合により hf-hub 内の ureq にも適用される。
+ureq = { version = "2.12", default-features = false, features = ["tls", "native-certs"] }
+
+# DirectML 実行プロバイダは Windows 限定。Linux ターゲットでの directml 付きビルドは
+# 未確認のため、cfg(windows) に閉じ込める。上のエントリと同じ版・同じ feature に
+# directml を加えて統合される。
+[target.'cfg(windows)'.dependencies]
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["load-dynamic", "directml"] }
 
 # Tauri のビルドスクリプト依存。tauri.conf.json の読み取り・コマンド生成
 # コンテキスト（`tauri::generate_context!`）のための情報を用意する。
