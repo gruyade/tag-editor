@@ -104,6 +104,13 @@ pub fn preprocess_image(
 pub trait SessionRunner {
     /// 前処理済み入力に対し推論を実行し、確信度ベクトルを返す。
     fn run(&self, input: &[f32]) -> AppResult<Vec<f32>>;
+
+    /// 推論に使ったデバイス情報（要件 3.2）。
+    ///
+    /// 実セッションを持たない実装（モック等）は既定の `None` のままでよい。
+    fn device(&self) -> Option<crate::models::InferenceDevice> {
+        None
+    }
 }
 
 /// 確信度ベクトルをラベル定義へ対応付け、[`Tag`] 列を生成する。
@@ -298,6 +305,13 @@ impl OwnedOrtRunner {
 }
 
 impl SessionRunner for OwnedOrtRunner {
+    /// 所有 `LoadedModel::backend` から推論デバイス情報を作る（要件 3.2, 4.2）。
+    fn device(&self) -> Option<crate::models::InferenceDevice> {
+        Some(crate::models::InferenceDevice::from(
+            &self.model.borrow().backend,
+        ))
+    }
+
     fn run(&self, input: &[f32]) -> AppResult<Vec<f32>> {
         use ort::value::TensorRef;
 
@@ -558,7 +572,7 @@ mod inference_mapping_tests {
 use crate::logic::inference_aux::{exclude_videos, resolve_batch_size, split_into_batches};
 use crate::logic::tag_batch::{apply_fraction_threshold, build_overview};
 use crate::logic::tag_filter::apply_filter;
-use crate::logic::tag_format::render_tags;
+use crate::logic::tag_format::{normalize_booru, render_tags};
 use crate::models::{FilterOutcome, InferBatchResult, Progress, TagFilter, TagOverview};
 use crate::services::tag_file::write_tag_file;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -639,6 +653,7 @@ pub fn run_inference(
             adopted: Vec::new(),
             discarded: Vec::new(),
         },
+        device: None,
     };
 
     // Batch_Size を解決し、対象をバッチへ分割する（要件 17.2, 17.3, 17.4, 17.5）。
@@ -713,7 +728,20 @@ pub fn run_inference(
     // 各画像の最終 Adopted_Tags を同名 Tag_File へ書込む（要件 9.9）。
     for (path, outcome) in paths.iter().zip(batch_outcome.per_image.iter()) {
         // 採用タグを `, ` 連結で描画（信頼度は付けず本体のみ）。
-        let content = render_tags(&outcome.adopted, false);
+        let content = if filter.normalize_booru {
+            // 書込時のみ Booru_Format へ正規化する（フィルタ判定・一覧は元表記のまま）。
+            let normalized: Vec<crate::models::Tag> = outcome
+                .adopted
+                .iter()
+                .map(|t| crate::models::Tag {
+                    body: normalize_booru(&t.body),
+                    confidence: t.confidence,
+                })
+                .collect();
+            render_tags(&normalized, false)
+        } else {
+            render_tags(&outcome.adopted, false)
+        };
         // 採用タグを同名 Tag_File へ書込（既存は上書き）（要件 9.9, 14.5, 14.6）。
         match write_tag_file(path, &content) {
             Ok(()) => result.succeeded += 1,
@@ -726,6 +754,9 @@ pub fn run_inference(
 
     // バッチ後のタグ一覧を構築する（要件 11.1）。
     result.overview = build_overview(&batch_outcome);
+
+    // 使用デバイスを結果へ反映する（実セッションを持たない runner は None）。
+    result.device = runner.device();
 
     result
 }
@@ -749,6 +780,7 @@ mod run_inference_tests {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         assert!(invalid.is_empty());
@@ -878,6 +910,43 @@ mod run_inference_tests {
         // 閾値 0.5 以上の cat(0.9), bird(0.8) のみ採用、dog(0.2) は不採用。
         assert_eq!(written, "cat, bird");
         assert!(!written.contains("old"));
+    }
+
+    #[test]
+    fn normalize_booru_applies_only_when_enabled() {
+        let dir = tempdir().unwrap();
+        let png = dir.path().join("img.png");
+        write_image(&png);
+        let tag_path = dir.path().join("img.txt");
+
+        let runner = MockRunner {
+            output: vec![0.9, 0.9],
+        };
+        let labels = labels(&["hatsune_miku_(vocaloid)", "long_hair"]);
+        let paths = vec![png.to_string_lossy().into_owned()];
+
+        let mut run = |normalize: bool| {
+            let mut filter = threshold_filter(0.5);
+            filter.normalize_booru = normalize;
+            let cancel = AtomicBool::new(false);
+            let mut progress = noop_progress();
+            run_inference(
+                &runner,
+                &paths,
+                &filter,
+                None,
+                &labels,
+                4,
+                ChannelOrder::Bgr,
+                "op1",
+                &cancel,
+                &mut progress,
+            );
+            std::fs::read_to_string(&tag_path).unwrap()
+        };
+
+        assert_eq!(run(false), "hatsune_miku_(vocaloid), long_hair");
+        assert_eq!(run(true), "hatsune miku \\(vocaloid\\), long hair");
     }
 
     #[test]
@@ -1273,5 +1342,64 @@ mod run_inference_tests {
         for i in 0..4 {
             assert!(!dir.path().join(format!("pre{i}.txt")).exists());
         }
+    }
+}
+
+#[cfg(test)]
+mod device_tests {
+    use super::*;
+    use crate::logic::tag_filter::compile_filter;
+    use crate::models::{InferenceBackend, InferenceDevice, RawTagFilter};
+    use std::sync::atomic::AtomicBool;
+
+    /// デバイス情報を返すモック実行器。
+    struct DeviceRunner(Option<InferenceDevice>);
+
+    impl SessionRunner for DeviceRunner {
+        fn run(&self, _input: &[f32]) -> AppResult<Vec<f32>> {
+            Ok(Vec::new())
+        }
+        fn device(&self) -> Option<InferenceDevice> {
+            self.0.clone()
+        }
+    }
+
+    fn run_empty(runner: &dyn SessionRunner) -> InferBatchResult {
+        let (filter, _) = compile_filter(RawTagFilter {
+            keep: Vec::new(),
+            exclude: Vec::new(),
+            replace: Vec::new(),
+            additional: Vec::new(),
+            confidence_threshold: 0.0,
+            fraction_threshold: 0.0,
+            normalize_booru: false,
+        });
+        run_inference(
+            runner,
+            &[],
+            &filter,
+            None,
+            &[],
+            448,
+            ChannelOrder::Rgb,
+            "op",
+            &AtomicBool::new(false),
+            &mut |_| {},
+        )
+    }
+
+    /// `run_inference` が runner のデバイスを結果へ反映する。
+    #[test]
+    fn run_inference_sets_device_from_runner() {
+        let dev = InferenceDevice {
+            backend: InferenceBackend::Cpu,
+            label: "CPU".to_string(),
+            fallback_reasons: vec!["x".to_string()],
+        };
+        assert_eq!(
+            run_empty(&DeviceRunner(Some(dev.clone()))).device,
+            Some(dev)
+        );
+        assert_eq!(run_empty(&DeviceRunner(None)).device, None);
     }
 }

@@ -19,6 +19,41 @@ pub fn to_booru(tag: &str) -> String {
     out
 }
 
+/// アンダースコアを保持する顔文字タグ（`^_^` 等）。
+///
+/// これらは `_` が意味の一部のため、[`normalize_booru`] でも置換しない
+/// （stable-diffusion-webui-wd14-tagger の kaomoji 一覧に準拠）。
+const KAOMOJI_TAGS: &[&str] = &[
+    "0_0", "(o)_(o)", "+_+", "+_-", "._.", "<o>_<o>", "<|>_<|>", "=_=", ">_<", "3_3", "6_9", ">_o",
+    "@_@", "^_^", "o_o", "u_u", "x_x", "|_|", "||_||",
+];
+
+/// 既存タグ文字列を冪等に Booru_Format へ正規化する。
+///
+/// [`to_booru`] との違い:
+///
+/// - 直前がバックスラッシュの括弧は既にエスケープ済みとみなし、二重にエスケープしない。
+///   既存の Tag_File へ繰り返し適用しても結果が変わらない。
+/// - 顔文字タグ（[`KAOMOJI_TAGS`]）は `_` を置換しない（括弧のエスケープは行う）。
+pub fn normalize_booru(tag: &str) -> String {
+    // エスケープ済みの顔文字（`\(o\)_\(o\)`）も同一視して冪等にする。
+    let replace_underscore = !KAOMOJI_TAGS.contains(&tag.replace('\\', "").as_str());
+    let mut out = String::with_capacity(tag.len());
+    let mut prev_backslash = false;
+    for ch in tag.chars() {
+        match ch {
+            '_' if replace_underscore => out.push(' '),
+            '(' | ')' if !prev_backslash => {
+                out.push('\\');
+                out.push(ch);
+            }
+            other => out.push(other),
+        }
+        prev_backslash = ch == '\\';
+    }
+    out
+}
+
 /// 信頼度トークンを本体と信頼度へ分離する（要件 5.3, 5.4）。
 ///
 /// `(tag:0.9)` 形式のトークンを本体（`tag`）と 0.0〜1.0 の信頼度へ分離する。
@@ -220,6 +255,47 @@ mod tests {
         let parsed = parse_confidence(&rendered);
         assert_eq!(parsed.body, "smile");
         assert_eq!(parsed.confidence, Some(0.90));
+    }
+}
+
+#[cfg(test)]
+mod normalize_booru_tests {
+    use super::*;
+
+    #[test]
+    fn underscore_and_bare_parentheses() {
+        assert_eq!(
+            normalize_booru("hatsune_miku_(vocaloid)"),
+            "hatsune miku \\(vocaloid\\)"
+        );
+    }
+
+    #[test]
+    fn already_escaped_parentheses_are_kept() {
+        assert_eq!(
+            normalize_booru("hatsune miku \\(vocaloid\\)"),
+            "hatsune miku \\(vocaloid\\)"
+        );
+    }
+
+    #[test]
+    fn mixed_escaped_and_bare_parentheses() {
+        assert_eq!(normalize_booru("a \\(b)"), "a \\(b\\)");
+    }
+
+    #[test]
+    fn is_idempotent() {
+        for input in ["a_(b)_c", "^_^", "(o)_(o)", "笑顔_(猫)", ""] {
+            let once = normalize_booru(input);
+            assert_eq!(normalize_booru(&once), once, "input={input:?}");
+        }
+    }
+
+    #[test]
+    fn kaomoji_keeps_underscore() {
+        assert_eq!(normalize_booru("^_^"), "^_^");
+        assert_eq!(normalize_booru(">_<"), ">_<");
+        assert_eq!(normalize_booru("(o)_(o)"), "\\(o\\)_\\(o\\)");
     }
 }
 

@@ -81,6 +81,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         // 素直なタグ名のみのため無効パターンは出ない前提。
@@ -158,6 +159,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         prop_assert!(invalid.is_empty(), "予期しない無効パターン: {invalid:?}");
@@ -192,6 +194,7 @@ fn representative_keep_beats_threshold_and_exclude() {
         additional: Vec::new(),
         confidence_threshold: 0.9,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     };
     let (filter, invalid) = compile_filter(raw);
     assert!(invalid.is_empty());

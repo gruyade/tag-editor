@@ -152,6 +152,7 @@ fn threshold_filter(threshold: f32) -> tag_editor_core::models::TagFilter {
         additional: Vec::new(),
         confidence_threshold: threshold,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     });
     assert!(invalid.is_empty());
     filter
@@ -423,6 +424,7 @@ fn rerun_after_keep_update_moves_tag_to_adopted() {
         additional: Vec::new(),
         confidence_threshold: 0.5,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     });
     assert!(invalid.is_empty());
 

@@ -499,6 +499,10 @@ const ops = {
   filterFractionValue: document.getElementById("filter-fraction-value"),
   inferBatch: document.getElementById("infer-batch"),
   inferModel: document.getElementById("infer-model"),
+  inferSettingsSave: document.getElementById("infer-settings-save"),
+  inferSettingsLoad: document.getElementById("infer-settings-load"),
+  inferNormalizeBooru: document.getElementById("infer-normalize-booru"),
+  inferNormalizeRun: document.getElementById("infer-normalize-run"),
   inferRun: document.getElementById("infer-run"),
   inferCancel: document.getElementById("infer-cancel"),
   inferProgress: document.getElementById("infer-progress"),
@@ -1038,8 +1042,77 @@ function buildRawTagFilter() {
     additional: parseCommaOrNewlineList(ops.filterAdditional.value),
     confidence_threshold: Number(ops.inferThreshold.value),
     fraction_threshold: Number(ops.filterFraction.value),
+    normalize_booru: ops.inferNormalizeBooru.checked,
   };
 }
+
+/** 現在の推論設定入力欄から、フォルダ保存用の設定オブジェクトを組み立てる。 */
+function buildInferenceSettings() {
+  const batchRaw = ops.inferBatch.value.trim();
+  const batchSize = batchRaw === "" ? null : Number(batchRaw);
+  return {
+    keep_tags: ops.filterKeepTags.value,
+    exclude_rules: ops.filterExcludeRules.value,
+    replace_rules: ops.filterReplaceRules.value,
+    additional_tags: ops.filterAdditional.value,
+    fraction_threshold: Number(ops.filterFraction.value),
+    confidence_threshold: Number(ops.inferThreshold.value),
+    batch_size: Number.isInteger(batchSize) ? batchSize : null,
+    model_id: ops.inferModel.value || null,
+    normalize_booru: ops.inferNormalizeBooru.checked,
+  };
+}
+
+/** 保存済みの設定を入力欄へ反映する。モデルは一覧に存在する場合のみ復元する。 */
+function applyInferenceSettings(s) {
+  ops.filterKeepTags.value = s.keep_tags || "";
+  ops.filterExcludeRules.value = s.exclude_rules || "";
+  ops.filterReplaceRules.value = s.replace_rules || "";
+  ops.filterAdditional.value = s.additional_tags || "";
+  ops.filterFraction.value = s.fraction_threshold ?? 0;
+  ops.filterFractionValue.textContent = Number(ops.filterFraction.value).toFixed(2);
+  ops.inferThreshold.value = s.confidence_threshold ?? 0.35;
+  ops.inferThresholdValue.textContent = Number(ops.inferThreshold.value).toFixed(2);
+  ops.inferBatch.value = s.batch_size ?? "";
+  ops.inferNormalizeBooru.checked = !!s.normalize_booru;
+  if (s.model_id && Array.from(ops.inferModel.options).some((o) => o.value === s.model_id)) {
+    ops.inferModel.value = s.model_id;
+  }
+}
+
+ops.inferSettingsSave.addEventListener("click", async () => {
+  if (!state.folder) {
+    renderText(ops.inferResult, "フォルダ未選択");
+    return;
+  }
+  try {
+    await invoke("save_inference_settings", {
+      folder: state.folder,
+      settings: buildInferenceSettings(),
+    });
+    renderText(ops.inferResult, "推論設定をフォルダへ保存", true);
+  } catch (err) {
+    renderError(ops.inferResult, err);
+  }
+});
+
+ops.inferSettingsLoad.addEventListener("click", async () => {
+  if (!state.folder) {
+    renderText(ops.inferResult, "フォルダ未選択");
+    return;
+  }
+  try {
+    const s = await invoke("load_inference_settings", { folder: state.folder });
+    if (!s) {
+      renderText(ops.inferResult, "このフォルダに保存済みの推論設定はない");
+      return;
+    }
+    applyInferenceSettings(s);
+    renderText(ops.inferResult, "推論設定をフォルダから読込", true);
+  } catch (err) {
+    renderError(ops.inferResult, err);
+  }
+});
 
 /** 進捗イベント購読を開始する。既存購読があれば解除してから張り直す。 */
 async function startProgressSubscription() {
@@ -1104,11 +1177,17 @@ async function startCompleteSubscription() {
         state.overviewSelected.clear();
         renderOverview();
         ops.overviewPanel.hidden = false;
+        // 推論デバイス（result.device がある場合のみ追記、要件 3.4）。
+        const deviceLabel = deviceLabelText(result.device);
+        const deviceText = deviceLabel ? ` / 推論: ${deviceLabel}` : "";
         renderText(
           ops.overviewResult,
-          `一覧を更新（採用 ${state.overview.adopted.length} / 不採用 ${state.overview.discarded.length}）`,
+          `一覧を更新（採用 ${state.overview.adopted.length} / 不採用 ${state.overview.discarded.length}）${deviceText}`,
           true
         );
+        const reasonsTitle = deviceLabel ? deviceReasonsTitle(result.device) : null;
+        if (reasonsTitle) ops.overviewResult.title = reasonsTitle;
+        else ops.overviewResult.removeAttribute("title");
       }
     );
   } catch (err) {
@@ -1197,6 +1276,32 @@ ops.inferRun.addEventListener("click", async () => {
     // 表示するため、無効パターンの詳細もそのまま UI に出る。
     renderError(ops.inferResult, err);
     finishInference();
+  }
+});
+
+// 推論後の後処理: 既存タグファイルへ整形（_ → 半角スペース、括弧エスケープ）のみ適用する。
+ops.inferNormalizeRun.addEventListener("click", async () => {
+  const targets = resolveTargets();
+  if (targets.length === 0) {
+    renderText(
+      ops.inferResult,
+      state.selectMode
+        ? "対象の画像がありません（選択モード中は選択した画像が対象。0件選択中）"
+        : "対象の画像がありません（フォルダ未選択）"
+    );
+    return;
+  }
+  ops.inferNormalizeRun.disabled = true;
+  try {
+    const report = await invoke("normalize_booru_tags", { targets });
+    renderReport(ops.inferResult, report);
+    if (state.selectedPath && targets.includes(state.selectedPath)) {
+      loadTags(state.selectedPath);
+    }
+  } catch (err) {
+    renderError(ops.inferResult, err);
+  } finally {
+    ops.inferNormalizeRun.disabled = false;
   }
 });
 
@@ -1816,3 +1921,1299 @@ async function initCapabilities() {
 updateSelectCount();
 initCapabilities();
 refreshModels();
+
+// ===========================================================================
+// タスク 13.1: アップスケール（Folder_Upscaling）パネルの結線
+//
+// 入力元（Current_Folder / Input_Folder 排他）・出力先・方式（Scale_By /
+// Scale_To 切替表示）・Main/Secondary_Upscaler・Secondary_Rate・実行/キャンセル
+// の基本配線を行う（要件 1.1〜1.7, 3.5）。Single Image / アップロード列 / 動画
+// 入力は持たない（要件 1.4）。
+//
+// このタスクでは「パネル DOM の切替表示」と「start_upscale の呼び出し・実行/
+// キャンセルボタンの活性制御」までを担う。Upscaler 一覧表示(13.2)・進捗バー
+// 更新(13.3)・Operation_Report 表示(13.4)は後続タスクが同じ要素 ID を使って
+// 追記する前提で、要素と購読の足場だけ用意する。
+//
+// Rust コマンド:
+// - list_upscalers()  → UpscalerListing（8.3 で select 描画）
+// - start_upscale({ request: UpscaleRequest, operationId })  別スレッド起動
+// - cancel_operation({ operationId })  既存コマンドを再利用（要件 12.1）
+// イベント:
+// - upscale://progress（UpscaleProgress: operation_id, done, total, current）
+// - upscale://complete（UpscaleReport またはエラー）
+// ===========================================================================
+
+const upscaleEls = {
+  // 入力元
+  sourceCurrent: document.getElementById("upscale-source-current"),
+  sourceInput: document.getElementById("upscale-source-input"),
+  currentPath: document.getElementById("upscale-current-path"),
+  inputFolder: document.getElementById("upscale-input-folder"),
+  inputPick: document.getElementById("upscale-input-pick"),
+  targetHint: document.getElementById("upscale-target-hint"),
+
+  // 出力先
+  outputFolder: document.getElementById("upscale-output-folder"),
+  outputPick: document.getElementById("upscale-output-pick"),
+
+  // 方式
+  modeBy: document.getElementById("upscale-mode-by"),
+  modeTo: document.getElementById("upscale-mode-to"),
+  byFields: document.getElementById("upscale-by-fields"),
+  toFields: document.getElementById("upscale-to-fields"),
+  scale: document.getElementById("upscale-scale"),
+  maxSide: document.getElementById("upscale-max-side"),
+  targetW: document.getElementById("upscale-target-w"),
+  targetH: document.getElementById("upscale-target-h"),
+  crop: document.getElementById("upscale-crop"),
+  toError: document.getElementById("upscale-to-error"),
+
+  // アップスケーラー
+  mainSelect: document.getElementById("upscale-main-select"),
+  refresh: document.getElementById("upscale-refresh"),
+  secondarySelect: document.getElementById("upscale-secondary-select"),
+  secondaryRate: document.getElementById("upscale-secondary-rate"),
+  secondaryRateValue: document.getElementById("upscale-secondary-rate-value"),
+
+  // 実行/キャンセル・進捗・結果
+  run: document.getElementById("upscale-run"),
+  cancel: document.getElementById("upscale-cancel"),
+  progress: document.getElementById("upscale-progress"),
+  progressText: document.getElementById("upscale-progress-text"),
+  result: document.getElementById("upscale-result"),
+  report: document.getElementById("upscale-report"),
+};
+
+// アップスケール固有の状態（進行中の operation_id と各イベント購読解除）。
+const upscaleState = {
+  operationId: null,
+  completeUnlisten: null,
+  // 進捗イベント（upscale://progress）の購読解除関数（13.3）。
+  progressUnlisten: null,
+  // モデル取得進捗（upscaler://download-progress）の購読解除関数（要件 4.1）。
+  downloadUnlisten: null,
+  // 最初の upscale://progress を受けたら true。以降は変換進捗表示を優先する。
+  convertStarted: false,
+  // 復元した Main/Secondary の選択を list_upscalers 取得後に再適用するための控え
+  //（13.4、要件 15.7）。{ main, secondary } または null。
+  pendingUpscaler: null,
+  // 直近の list_upscalers の entries（レポートの devices 表示名の解決用）。
+  entries: [],
+};
+
+// ---- 入力元の排他切替（要件 1.2, 1.3） ----
+//
+// Current_Folder 選択時は Input_Folder の入力を無効化し、Input_Folder 選択時は
+// Current_Folder を入力元として選べない状態にする（ラジオの排他で担保）。
+
+/** 入力元ラジオの状態に応じて Input_Folder 入力欄の活性と対象ヒントを更新する。 */
+function updateUpscaleSource() {
+  const useInput = upscaleEls.sourceInput.checked;
+  upscaleEls.inputFolder.disabled = !useInput;
+  upscaleEls.inputPick.disabled = !useInput;
+
+  // Current_Folder のパス表示（要件 1.2）。
+  upscaleEls.currentPath.textContent = state.folder
+    ? state.folder
+    : "（フォルダ未選択）";
+
+  // 対象ヒント（Current は選択モードで全件/選択集合が決まる。Input は直下全件）。
+  if (useInput) {
+    const f = upscaleEls.inputFolder.value.trim();
+    upscaleEls.targetHint.textContent = f
+      ? `Input_Folder 直下の対応画像全件（選択無視）: ${f}`
+      : "Input_Folder 直下の対応画像全件（選択無視）。フォルダを指定してください";
+  } else if (state.selectMode) {
+    const listed = new Set(state.items.map((i) => i.path));
+    const n = [...state.picked].filter((p) => listed.has(p)).length;
+    upscaleEls.targetHint.textContent = `Current_Folder: 選択モード中の ${n} 件が対象`;
+  } else {
+    upscaleEls.targetHint.textContent = `Current_Folder: 一覧全件（${state.items.length} 件）が対象`;
+  }
+}
+
+upscaleEls.sourceCurrent.addEventListener("change", updateUpscaleSource);
+upscaleEls.sourceInput.addEventListener("change", updateUpscaleSource);
+upscaleEls.inputFolder.addEventListener("input", updateUpscaleSource);
+upscaleEls.inputPick.addEventListener("click", async () => {
+  await pickFolderInto(upscaleEls.inputFolder);
+  updateUpscaleSource();
+});
+upscaleEls.outputPick.addEventListener("click", () =>
+  pickFolderInto(upscaleEls.outputFolder)
+);
+
+// ---- 方式の切替表示（Scale_By / Scale_To、要件 1.5, 1.6, 3.5） ----
+//
+// Scale_By 選択時は倍率・Max_Side_Length を、Scale_To 選択時は目標幅・高さ・
+// Crop_To_Fit を表示する。Scale_To では Max_Side_Length を無効化する（要件 3.5）。
+
+/** 方式ラジオの状態に応じて Scale_By / Scale_To の入力行を切り替える。 */
+function updateUpscaleMode() {
+  const useTo = upscaleEls.modeTo.checked;
+  upscaleEls.byFields.hidden = useTo;
+  upscaleEls.toFields.hidden = !useTo;
+  // Scale_To では Max_Side_Length を無効化する（要件 3.5）。
+  upscaleEls.maxSide.disabled = useTo;
+  updateScaleToConstraints();
+}
+
+// Crop_To_Fit の退避値。幅/高さのどちらかが 0 の間はチェックを外して disabled に
+// するが、0 を解除したら「以前のチェック状態」へ戻す方針（ユーザーが選んだ設定を
+// 一時的な 0 入力で失わせないため）。disabled 中の送信値は常に false。
+let upscaleCropMemo = false;
+
+/** 幅・高さの値から 0 判定と Crop_To_Fit 活性、両方 0 のインラインエラーを更新する。 */
+function updateScaleToConstraints() {
+  const w = Number(upscaleEls.targetW.value);
+  const h = Number(upscaleEls.targetH.value);
+  const anyZero = w === 0 || h === 0;
+  if (anyZero && !upscaleEls.crop.disabled) {
+    upscaleCropMemo = upscaleEls.crop.checked;
+    upscaleEls.crop.checked = false;
+    upscaleEls.crop.disabled = true;
+  } else if (!anyZero && upscaleEls.crop.disabled) {
+    upscaleEls.crop.disabled = false;
+    upscaleEls.crop.checked = upscaleCropMemo;
+  }
+  // 両方 0 は実行不可（要件 1.8）。
+  const bothZero = w === 0 && h === 0;
+  upscaleEls.toError.hidden = !bothZero;
+  upscaleEls.toError.textContent = bothZero
+    ? "目標幅と目標高さを両方 0 にはできません。どちらかを 64〜8192 で指定してください"
+    : "";
+}
+
+upscaleEls.targetW.addEventListener("input", updateScaleToConstraints);
+upscaleEls.targetH.addEventListener("input", updateScaleToConstraints);
+upscaleEls.modeBy.addEventListener("change", updateUpscaleMode);
+upscaleEls.modeTo.addEventListener("change", updateUpscaleMode);
+
+// ---- Secondary_Rate スライダ値表示 ----
+upscaleEls.secondaryRate.addEventListener("input", () => {
+  upscaleEls.secondaryRateValue.textContent = Number(
+    upscaleEls.secondaryRate.value
+  ).toFixed(2);
+});
+
+// ---- 入力元・方式のパネル表示を、上部の選択/フォルダ変更にも追従させる ----
+//
+// 既存の updateSelectCount は選択モード・選択件数の変化時に呼ばれる。アップスケ
+// ールパネルの対象ヒントも同じタイミングで更新したいので、元関数をラップする。
+const _origUpdateSelectCount = updateSelectCount;
+updateSelectCount = function () {
+  _origUpdateSelectCount();
+  // アップスケールパネルが未初期化の時間帯でも安全に動くよう存在確認する。
+  if (upscaleEls.sourceCurrent) updateUpscaleSource();
+};
+
+// ---- UpscaleRequest 組み立て（要件 2, 3, 4, 5, 6, 7） ----
+
+/**
+ * 入力元（SourceSelection）を UI から組み立てる。
+ * - Input_Folder: { input_folder: { folder } }（選択無視・直下全件、要件 2.3）。
+ * - Current_Folder + 選択モード ON: { current_selected: { folder, images } }（要件 2.2）。
+ * - Current_Folder + 選択モード OFF: { current_all: { folder, images } }（要件 2.1）。
+ * 不備があれば { error } を返す。SourceSelection は Rust の serde 外部タグ表現
+ * （snake_case）に合わせる。
+ */
+function buildUpscaleSource() {
+  if (upscaleEls.sourceInput.checked) {
+    const folder = upscaleEls.inputFolder.value.trim();
+    if (!folder) return { error: "Input_Folder を指定してください" };
+    return { source: { input_folder: { folder } } };
+  }
+  // Current_Folder 経路。上部で開いているフォルダが必要。
+  if (!state.folder) {
+    return { error: "先に上部でフォルダを選択してください（Current_Folder）" };
+  }
+  // 対象画像は既存の resolveTargets（選択モードに追従）で解決する（要件 2.1, 2.2）。
+  const images = resolveTargets();
+  if (images.length === 0) {
+    return {
+      error: state.selectMode
+        ? "対象の画像がありません（選択モード中は選択した画像が対象。0件選択中）"
+        : "対象の画像がありません（一覧が空）",
+    };
+  }
+  if (state.selectMode) {
+    return { source: { current_selected: { folder: state.folder, images } } };
+  }
+  return { source: { current_all: { folder: state.folder, images } } };
+}
+
+/**
+ * アップスケール方式（UpscaleMode）を UI から組み立てる。
+ * Rust の serde 外部タグ表現（snake_case）に合わせる。
+ * - Scale_By: { scale_by: { scale, max_side_length } }
+ * - Scale_To: { scale_to: { target_w, target_h, crop_to_fit } }
+ */
+function buildUpscaleMode() {
+  if (upscaleEls.modeTo.checked) {
+    return {
+      scale_to: {
+        target_w: Number(upscaleEls.targetW.value),
+        target_h: Number(upscaleEls.targetH.value),
+        // どちらかが 0 の間は Crop_To_Fit を送らない（常に false、要件 3.11）。
+        crop_to_fit: upscaleEls.crop.disabled ? false : upscaleEls.crop.checked,
+      },
+    };
+  }
+  return {
+    scale_by: {
+      scale: Number(upscaleEls.scale.value),
+      max_side_length: Number(upscaleEls.maxSide.value),
+    },
+  };
+}
+
+/**
+ * パネル全体から UpscaleRequest を組み立てる。不備があれば { error } を返す。
+ * 詳細な数値範囲・刻みの最終検証は Core の Preflight が担うため、ここでは
+ * 必須入力の有無だけを軽く確認する（要件 1.7, 3.7）。
+ */
+function buildUpscaleRequest() {
+  const src = buildUpscaleSource();
+  if (src.error) return { error: src.error };
+
+  const outputFolder = upscaleEls.outputFolder.value.trim();
+  if (!outputFolder) return { error: "出力フォルダ（Output_Folder）を指定してください" };
+
+  // Scale_To で幅・高さが両方 0 なら実行前にインラインエラーを出す（要件 1.8）。
+  if (
+    upscaleEls.modeTo.checked &&
+    Number(upscaleEls.targetW.value) === 0 &&
+    Number(upscaleEls.targetH.value) === 0
+  ) {
+    updateScaleToConstraints();
+    return { error: upscaleEls.toError.textContent };
+  }
+
+  const mainUpscaler = upscaleEls.mainSelect.value;
+  if (!mainUpscaler) {
+    return { error: "Main_Upscaler を選択してください（一覧更新で取得）" };
+  }
+
+  const secondaryRaw = upscaleEls.secondarySelect.value;
+  const secondaryUpscaler = secondaryRaw === "" ? null : secondaryRaw;
+  const secondaryRate = Number(upscaleEls.secondaryRate.value);
+
+  const request = {
+    source: src.source,
+    output_folder: outputFolder,
+    mode: buildUpscaleMode(),
+    main_upscaler: mainUpscaler,
+    secondary_upscaler: secondaryUpscaler,
+    secondary_rate: secondaryRate,
+  };
+  return { request };
+}
+
+// ---- 実行状態の遷移（要件 11.8, 11.9） ----
+
+/** Running へ: 実行ボタンを無効化しキャンセルを有効化する（要件 11.8）。 */
+function upscaleEnterRunning() {
+  upscaleEls.run.disabled = true;
+  upscaleEls.cancel.disabled = false;
+}
+
+/** Idle へ: 実行ボタンを有効化しキャンセルを無効化し購読を閉じる（要件 11.9）。 */
+function upscaleFinish() {
+  upscaleEls.run.disabled = false;
+  upscaleEls.cancel.disabled = true;
+  upscaleState.operationId = null;
+  stopUpscaleCompleteSubscription();
+  stopUpscaleProgressSubscription();
+  stopUpscaleDownloadSubscription();
+}
+
+/**
+ * 自 operation_id の upscaler://download-progress を購読し、遅延ダウンロードの
+ * 進捗を「モデル取得中: 名前 N% (i/n)」として表示する（要件 4.1）。
+ * 最初の upscale://progress を受けた後（convertStarted）は表示を更新しない。
+ */
+async function startUpscaleDownloadSubscription() {
+  await stopUpscaleDownloadSubscription();
+  try {
+    upscaleState.downloadUnlisten = await tauriEvent.listen(
+      "upscaler://download-progress",
+      (evt) => {
+        const p = evt.payload || {};
+        if (!p || p.operation_id !== upscaleState.operationId) return;
+        if (upscaleState.convertStarted) return;
+        const hasPercent = p.percent !== null && p.percent !== undefined;
+        const pct = hasPercent ? ` ${Number(p.percent)}%` : "";
+        upscaleEls.progressText.textContent =
+          `モデル取得中: ${p.upscaler_name || p.upscaler_id || ""}${pct} (${p.index}/${p.count})`;
+        if (hasPercent) upscaleEls.progress.value = Number(p.percent);
+      }
+    );
+  } catch (err) {
+    renderError(upscaleEls.result, err);
+  }
+}
+
+/** モデル取得進捗の購読を解除する。 */
+async function stopUpscaleDownloadSubscription() {
+  if (upscaleState.downloadUnlisten) {
+    try {
+      upscaleState.downloadUnlisten();
+    } catch {
+      /* 解除失敗は無視 */
+    }
+    upscaleState.downloadUnlisten = null;
+  }
+}
+
+// ---- 進捗表示（upscale://progress の購読、要件 11.7, 11.10） ----
+//
+// UpscaleProgress = { operation_id, done, total, current }。
+// current は入力パス（文字列）または null（初期イベント）。
+// 進捗率は done/total（total=0 は 0%）。表示は実行中の operation_id に
+// 一致するイベントだけを採用する（要件 11.7）。
+
+/** 入力パス（絶対パス）からファイル名部分だけを取り出す。 */
+function upscaleBaseName(path) {
+  if (!path) return "";
+  // Windows / POSIX 双方の区切りに対応する。
+  const parts = String(path).split(/[\\/]/);
+  return parts[parts.length - 1] || String(path);
+}
+
+/**
+ * 進捗イベント（upscale://progress）の購読を開始する。
+ * 既存の completeUnlisten と同様に管理し、二重購読を防ぐため先に解除する。
+ * 進捗率と現在ファイルを upscale-progress / upscale-progress-text へ反映する。
+ */
+async function startUpscaleProgressSubscription() {
+  await stopUpscaleProgressSubscription();
+  try {
+    upscaleState.progressUnlisten = await tauriEvent.listen(
+      "upscale://progress",
+      (evt) => {
+        const p = evt.payload || {};
+        // 実行中の operation_id に一致するイベントだけを表示する（要件 11.7）。
+        if (!p || p.operation_id !== upscaleState.operationId) return;
+
+        // 最初の変換進捗でモデル取得表示から変換進捗表示へ切り替える。
+        upscaleState.convertStarted = true;
+        const total = Number(p.total) || 0;
+        const done = Number(p.done) || 0;
+        // 対象総数が 0 件の場合は進捗率を 0% とする（要件 11.7）。
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        upscaleEls.progress.value = percent;
+
+        if (p.current) {
+          // 「処理済み / 総数 - 現在ファイル名」の形式で表示する。
+          upscaleEls.progressText.textContent =
+            `${done} / ${total} - ${upscaleBaseName(p.current)}`;
+        } else {
+          // 現在ファイルが無い初期イベントは開始準備中として表示する。
+          upscaleEls.progressText.textContent = `開始準備中…（0 / ${total}）`;
+        }
+      }
+    );
+  } catch (err) {
+    renderError(upscaleEls.result, err);
+  }
+}
+
+/** 進捗イベント購読を解除する。 */
+async function stopUpscaleProgressSubscription() {
+  if (upscaleState.progressUnlisten) {
+    try {
+      upscaleState.progressUnlisten();
+    } catch {
+      /* 解除失敗は無視 */
+    }
+    upscaleState.progressUnlisten = null;
+  }
+}
+
+/**
+ * 完了イベント（upscale://complete）の購読を開始する。
+ * 実行/キャンセルの状態遷移（要件 11.9）を確実にしつつ、完了時は Operation_Report
+ * を件数内訳付きで描画する（タスク 13.4、要件 14.5〜14.7, 15.1, 15.7）。
+ *
+ * payload は成功時 UpscaleReport（{ total, excluded, succeeded, conflicted,
+ * failed, cancelled, messages }）、Preflight 拒否時は AppError 形状
+ *（{ kind, message, path? }）。kind を持てばエラーとみなす。
+ */
+async function startUpscaleCompleteSubscription() {
+  await stopUpscaleCompleteSubscription();
+  try {
+    upscaleState.completeUnlisten = await tauriEvent.listen(
+      "upscale://complete",
+      (evt) => {
+        const payload = evt.payload || {};
+        // 描画に使う operation_id は upscaleFinish() が null 化する前に控える。
+        const opId = upscaleState.operationId;
+        if (payload && payload.kind) {
+          // Preflight 拒否などの全体エラー。レポート枠にもエラーを明示する。
+          renderError(upscaleEls.result, payload);
+          renderUpscaleReportError(payload, opId);
+        } else {
+          renderText(upscaleEls.result, "完了しました", true);
+          renderUpscaleReport(payload, opId);
+        }
+        upscaleFinish();
+        // 取得状態が変わっている可能性があるため一覧を再取得する（結果欄は維持）。
+        refreshUpscalers(true);
+      }
+    );
+  } catch (err) {
+    renderError(upscaleEls.result, err);
+  }
+}
+
+/** 完了イベント購読を解除する。 */
+async function stopUpscaleCompleteSubscription() {
+  if (upscaleState.completeUnlisten) {
+    try {
+      upscaleState.completeUnlisten();
+    } catch {
+      /* 解除失敗は無視 */
+    }
+    upscaleState.completeUnlisten = null;
+  }
+}
+
+// ===========================================================================
+// タスク 13.4: Operation_Report 表示と再実行状態の保持
+//
+// upscale://complete で届く UpscaleReport を、対象/除外/成功/衝突/失敗/キャンセル
+// の 6 件数へ分けて表示し（要件 14.5）、messages 各件を入力パス→出力パス・理由と
+// して関連付けて表示する（要件 14.6）。対象総数 0 件（選択0/空フォルダ/全除外）は
+// 「対象なし」として成功（succeeded>0）と視覚的に区別する（要件 14.7）。再実行
+// レポートは operation_id とタイムスタンプを併記して前回分と区別する（要件 15.1
+// の UI 側、要件 15.7）。さらに最後に使った入力元・出力先・全設定・Upscaler・
+// Secondary_Rate を localStorage へ保持し、再度開いた/実行した際に復元する
+//（要件 15.7）。
+// ===========================================================================
+
+// 保持キー（localStorage）。他機能と衝突しない固有名にする。
+const UPSCALE_SETTINGS_KEY = "tageditor.upscale.lastSettings";
+
+/** operation_id を人が区別しやすい短い見出しへ整形する（タイムスタンプ併記）。 */
+function upscaleReportHeading(opId) {
+  const stamp = new Date().toLocaleString();
+  const id = opId ? String(opId) : "(不明)";
+  return `operation_id: ${id} / ${stamp}`;
+}
+
+/** 1 件のカウントを「ラベル: 件数」のチップとして作る。 */
+function buildCountChip(label, value, extraClass) {
+  const chip = document.createElement("span");
+  chip.className = "report-count" + (extraClass ? " " + extraClass : "");
+  const name = document.createElement("span");
+  name.className = "report-count-label";
+  name.textContent = label;
+  const num = document.createElement("span");
+  num.className = "report-count-value";
+  num.textContent = String(Number(value) || 0);
+  chip.appendChild(name);
+  chip.appendChild(num);
+  return chip;
+}
+
+/** device（{ label, fallback_reasons }）から表示文字列を作る。label が無ければ null。 */
+function deviceLabelText(device) {
+  if (!device || typeof device.label !== "string" || device.label === "") return null;
+  return device.label;
+}
+
+/** device.fallback_reasons を改行区切りの title 文字列にする。空なら null。 */
+function deviceReasonsTitle(device) {
+  const reasons = device && Array.isArray(device.fallback_reasons) ? device.fallback_reasons : [];
+  return reasons.length > 0 ? reasons.join("\n") : null;
+}
+
+/**
+ * report.devices（[{ upscaler, device }]）を 1 行ずつ「<表示名>: <label>」で並べた
+ * 要素を返す（要件 3.5）。表示名は取得済み entries から引き、無ければ id を使う。
+ * devices が無い/空なら null（何も表示しない）。
+ */
+function buildUpscaleDevices(devices) {
+  if (!Array.isArray(devices) || devices.length === 0) return null;
+  const names = new Map(
+    (upscaleState.entries || []).map((e) => [e.id, e.display_name || e.id])
+  );
+  const wrap = document.createElement("div");
+  wrap.className = "report-devices";
+  for (const d of devices) {
+    const label = deviceLabelText(d && d.device);
+    if (!label) continue;
+    const row = document.createElement("div");
+    row.className = "report-device";
+    row.textContent = `${names.get(d.upscaler) || d.upscaler}: ${label}`;
+    const title = deviceReasonsTitle(d.device);
+    if (title) row.title = title;
+    wrap.appendChild(row);
+  }
+  return wrap.children.length > 0 ? wrap : null;
+}
+
+/**
+ * UpscaleReport を描画する（要件 14.5, 14.6, 14.7, 15.7）。
+ * - 対象/除外/成功/衝突/失敗/キャンセルを別々の件数チップで表示する。
+ * - 対象総数 0 件のときは「対象なし」を明示し、成功処理と区別する（要件 14.7）。
+ * - messages 各件を入力パス→出力パス・理由として関連付けて表示する（要件 14.6）。
+ * - operation_id とタイムスタンプを見出しに併記し、再実行分を前回と区別する
+ *   （要件 15.7）。
+ */
+function renderUpscaleReport(report, opId) {
+  const el = upscaleEls.report;
+  if (!el) return;
+  el.classList.remove("err");
+  el.innerHTML = "";
+
+  const rep = report || {};
+  const total = Number(rep.total) || 0;
+  const excluded = Number(rep.excluded) || 0;
+  const succeeded = Number(rep.succeeded) || 0;
+  const conflicted = Number(rep.conflicted) || 0;
+  const failed = Number(rep.failed) || 0;
+  const cancelled = Number(rep.cancelled) || 0;
+
+  // 見出し（operation_id + タイムスタンプ）で再実行分を前回と区別する（要件 15.7）。
+  const heading = document.createElement("div");
+  heading.className = "report-heading";
+  heading.textContent = upscaleReportHeading(opId);
+  el.appendChild(heading);
+
+  // 対象 0 件は成功処理と視覚的に区別する（要件 14.7）。
+  if (total === 0) {
+    el.classList.add("report-empty");
+    const note = document.createElement("div");
+    note.className = "report-empty-note";
+    // 除外のみで 0 件になった場合は理由を補足する（選択0/空/全除外の区別）。
+    note.textContent =
+      excluded > 0
+        ? `対象なし（対応画像がすべて除外されました: 除外 ${excluded} 件）`
+        : "対象なし（選択0件、または空フォルダ）";
+    el.appendChild(note);
+  } else {
+    el.classList.remove("report-empty");
+  }
+
+  // 件数内訳（対象/除外/成功/衝突/失敗/キャンセルを別々に、要件 14.5）。
+  const counts = document.createElement("div");
+  counts.className = "report-counts";
+  counts.appendChild(buildCountChip("対象", total, "c-total"));
+  counts.appendChild(buildCountChip("除外", excluded, "c-excluded"));
+  counts.appendChild(buildCountChip("成功", succeeded, "c-succeeded"));
+  counts.appendChild(buildCountChip("衝突", conflicted, "c-conflicted"));
+  counts.appendChild(buildCountChip("失敗", failed, "c-failed"));
+  // 変換未対応は失敗の内数。0 件のときは表示しない（要件 7.4）。
+  const unsupported = Number(rep.unsupported) || 0;
+  if (unsupported > 0) {
+    counts.appendChild(buildCountChip("変換未対応", unsupported, "c-unsupported"));
+  }
+  counts.appendChild(buildCountChip("キャンセル", cancelled, "c-cancelled"));
+  el.appendChild(counts);
+
+  // 使用デバイス（report.devices がある場合のみ、要件 3.5）。
+  const devicesEl = buildUpscaleDevices(rep.devices);
+  if (devicesEl) el.appendChild(devicesEl);
+
+  // メッセージ（入力パス→出力パス・理由、要件 14.6）。
+  const messages = Array.isArray(rep.messages) ? rep.messages : [];
+  if (messages.length > 0) {
+    const ul = document.createElement("ul");
+    ul.className = "report-messages";
+    for (const m of messages) {
+      ul.appendChild(buildReportMessage(m));
+    }
+    el.appendChild(ul);
+  }
+}
+
+/**
+ * ItemMessage = { input_path, output_path(nullable), reason } を 1 行へ描画する。
+ * 入力パス→出力パスの対応と理由を関連付けて見せる（要件 14.6）。output_path が
+ * null（除外・入力段階の失敗など）の場合は入力パスと理由のみを表示する。
+ */
+function buildReportMessage(m) {
+  const li = document.createElement("li");
+  li.className = "report-message";
+  const msg = m || {};
+
+  const paths = document.createElement("div");
+  paths.className = "report-message-paths";
+  const input = document.createElement("span");
+  input.className = "report-input-path";
+  input.textContent = msg.input_path || "(入力パス不明)";
+  input.title = msg.input_path || "";
+  paths.appendChild(input);
+
+  if (msg.output_path) {
+    const arrow = document.createElement("span");
+    arrow.className = "report-path-arrow";
+    arrow.textContent = " → ";
+    paths.appendChild(arrow);
+    const output = document.createElement("span");
+    output.className = "report-output-path";
+    output.textContent = msg.output_path;
+    output.title = msg.output_path;
+    paths.appendChild(output);
+  }
+  li.appendChild(paths);
+
+  if (msg.reason) {
+    const reason = document.createElement("div");
+    reason.className = "report-message-reason";
+    reason.textContent = msg.reason;
+    li.appendChild(reason);
+  }
+  return li;
+}
+
+/**
+ * 全体エラー（Preflight 拒否など）をレポート枠へ描画する。件数内訳は作れないため、
+ * operation_id 見出しとエラーメッセージを示す（要件 14.7 の「成功処理として
+ * 表示しない」に沿い、成功 0 の失敗として扱う）。
+ */
+function renderUpscaleReportError(err, opId) {
+  const el = upscaleEls.report;
+  if (!el) return;
+  el.classList.add("err");
+  el.classList.remove("report-empty");
+  el.innerHTML = "";
+  const heading = document.createElement("div");
+  heading.className = "report-heading";
+  heading.textContent = upscaleReportHeading(opId);
+  el.appendChild(heading);
+  const body = document.createElement("div");
+  body.className = "report-error";
+  body.textContent = "処理を開始できませんでした: " + formatError(err);
+  el.appendChild(body);
+}
+
+// ---- 再実行状態の保持（localStorage、要件 15.7） ----
+
+/**
+ * 現在のパネル入力一式を localStorage へ保存する。入力元・出力先・方式/倍率/
+ * 寸法/Crop・Main/Secondary・Secondary_Rate を保持する（要件 15.7）。
+ * Current_Folder の具体的な画像集合は再実行時に再列挙する方針（要件 15.2）の
+ * ため保持しない。入力元の種別（current / input）と Input_Folder パスのみ保持。
+ */
+function persistUpscaleSettings() {
+  try {
+    const settings = {
+      sourceKind: upscaleEls.sourceInput.checked ? "input" : "current",
+      inputFolder: upscaleEls.inputFolder.value,
+      outputFolder: upscaleEls.outputFolder.value,
+      mode: upscaleEls.modeTo.checked ? "scale_to" : "scale_by",
+      scale: upscaleEls.scale.value,
+      maxSide: upscaleEls.maxSide.value,
+      targetW: upscaleEls.targetW.value,
+      targetH: upscaleEls.targetH.value,
+      crop: upscaleEls.crop.checked,
+      mainUpscaler: upscaleEls.mainSelect.value,
+      secondaryUpscaler: upscaleEls.secondarySelect.value,
+      secondaryRate: upscaleEls.secondaryRate.value,
+    };
+    localStorage.setItem(UPSCALE_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    /* localStorage 不可環境では保持しない（機能継続を優先） */
+  }
+}
+
+/**
+ * 保存済みのパネル入力一式を localStorage から復元する（要件 15.7）。
+ * Main/Secondary の select は list_upscalers 取得後に候補が埋まるため、ここで
+ * 値を設定しても候補に無ければ無視される。候補確定後に再適用できるよう、復元した
+ * 値は upscaleState.pendingUpscaler へ控える。
+ */
+function restoreUpscaleSettings() {
+  let settings = null;
+  try {
+    const raw = localStorage.getItem(UPSCALE_SETTINGS_KEY);
+    if (!raw) return;
+    settings = JSON.parse(raw);
+  } catch {
+    return; // 壊れた保存値は無視する。
+  }
+  if (!settings || typeof settings !== "object") return;
+
+  // 入力元の種別とフォルダ。
+  if (settings.sourceKind === "input") {
+    upscaleEls.sourceInput.checked = true;
+  } else {
+    upscaleEls.sourceCurrent.checked = true;
+  }
+  if (typeof settings.inputFolder === "string") {
+    upscaleEls.inputFolder.value = settings.inputFolder;
+  }
+  if (typeof settings.outputFolder === "string") {
+    upscaleEls.outputFolder.value = settings.outputFolder;
+  }
+
+  // 方式と各数値。
+  if (settings.mode === "scale_to") {
+    upscaleEls.modeTo.checked = true;
+  } else {
+    upscaleEls.modeBy.checked = true;
+  }
+  if (settings.scale != null) upscaleEls.scale.value = settings.scale;
+  if (settings.maxSide != null) upscaleEls.maxSide.value = settings.maxSide;
+  if (settings.targetW != null) upscaleEls.targetW.value = settings.targetW;
+  if (settings.targetH != null) upscaleEls.targetH.value = settings.targetH;
+  // 復元時は一旦活性化して退避値へ反映し、直後の updateUpscaleMode が 0 判定で再調整する。
+  upscaleEls.crop.disabled = false;
+  upscaleEls.crop.checked = !!settings.crop;
+
+  // Secondary_Rate は range。値ラベルも同期する。
+  if (settings.secondaryRate != null) {
+    upscaleEls.secondaryRate.value = settings.secondaryRate;
+  }
+
+  // Main/Secondary は候補確定後に適用する（refreshUpscalers 後に反映）。
+  upscaleState.pendingUpscaler = {
+    main: settings.mainUpscaler || "",
+    secondary: settings.secondaryUpscaler || "",
+  };
+
+  // 切替表示・ヒント・ラベルを復元値へ追従させる。
+  updateUpscaleSource();
+  updateUpscaleMode();
+  upscaleEls.secondaryRateValue.textContent = Number(
+    upscaleEls.secondaryRate.value
+  ).toFixed(2);
+}
+
+/**
+ * list_upscalers 取得後に、復元した Main/Secondary の選択を候補へ再適用する。
+ * 候補に残っていれば選択を復元し、無ければ既定（populateUpscalerSelects の決定）
+ * のままにする。
+ */
+function applyPendingUpscalerSelection() {
+  const pending = upscaleState.pendingUpscaler;
+  if (!pending) return;
+  const mainHas = [...upscaleEls.mainSelect.options].some(
+    (o) => o.value === pending.main && !o.disabled
+  );
+  if (pending.main && mainHas) {
+    upscaleEls.mainSelect.value = pending.main;
+  }
+  const secHas = [...upscaleEls.secondarySelect.options].some(
+    (o) => o.value === pending.secondary && !o.disabled
+  );
+  if (secHas) {
+    upscaleEls.secondarySelect.value = pending.secondary;
+  }
+  // 一度適用したら消費する。
+  upscaleState.pendingUpscaler = null;
+}
+
+// ---- 実行（start_upscale 呼び出し、要件 1.1, 11.1） ----
+
+upscaleEls.run.addEventListener("click", async () => {
+  const built = buildUpscaleRequest();
+  if (built.error) {
+    renderText(upscaleEls.result, built.error);
+    return;
+  }
+
+  // 最後に使った入力元・出力先・全設定・Upscaler・Secondary_Rate を保持する
+  //（要件 15.7）。再実行や再度パネルを開いた際に復元する。
+  persistUpscaleSettings();
+
+  // operation_id を払い出し、完了購読を張ってから別スレッド起動を要求する。
+  // 再実行のたびに新しい operation_id を割り当て、前回 Report と区別する（要件 15.6, 15.7）。
+  upscaleState.operationId = "upscale-" + Date.now();
+  upscaleEnterRunning();
+  upscaleEls.progress.value = 0;
+  upscaleEls.progressText.textContent = "";
+  if (upscaleEls.report) upscaleEls.report.textContent = "";
+  upscaleState.convertStarted = false;
+  await startUpscaleDownloadSubscription();
+  await startUpscaleProgressSubscription();
+  await startUpscaleCompleteSubscription();
+
+  renderText(upscaleEls.result, "アップスケールを要求しました。処理中…");
+
+  try {
+    await invoke("start_upscale", {
+      request: built.request,
+      operationId: upscaleState.operationId,
+    });
+  } catch (err) {
+    // 起動自体の失敗（引数不正など）。Preflight 由来の全体エラーは完了イベントで届く。
+    renderError(upscaleEls.result, err);
+    upscaleFinish();
+  }
+});
+
+// ---- キャンセル（既存 cancel_operation を再利用、要件 12.1） ----
+
+upscaleEls.cancel.addEventListener("click", async () => {
+  if (!upscaleState.operationId) return;
+  try {
+    const requested = await invoke("cancel_operation", {
+      operationId: upscaleState.operationId,
+    });
+    renderText(
+      upscaleEls.result,
+      requested
+        ? "キャンセルを要求しました"
+        : "対象の処理は登録されていません（既に完了/未開始）"
+    );
+  } catch (err) {
+    renderError(upscaleEls.result, err);
+  }
+  // キャンセル要求後も完了/キャンセルは upscale://complete で届くため、ここでは
+  // 状態遷移を待つ。完了イベントが来ない場合に備え、ボタンだけ戻しておく。
+  upscaleEls.cancel.disabled = true;
+});
+
+// ---- Upscaler 一覧の表示（list_upscalers、要件 2.1〜2.5, 7.2） ----
+//
+// list_upscalers は UpscalerListing { entries, selection_order, model_dir_present }
+// を返す。entries の各要素は { id, display_name, scale, downloadable, present,
+// check_error, converter_available }。未取得でも選択可能なため option は disabled にしない。
+
+/** entry から option のラベル文字列を作る（要件 2.2, 2.3, 7.2）。 */
+function upscalerOptionLabel(entry) {
+  let label = entry.display_name || entry.id;
+  if (entry.downloadable) {
+    label += entry.present ? "（取得済み）" : "（未取得）";
+  }
+  if (entry.converter_available === false) label += "・変換未対応";
+  return label;
+}
+
+/** selection_order 順に並べた entries を返す（order に無い entry は末尾に定義順で付す）。 */
+function orderedUpscalerEntries(listing) {
+  const entries = Array.isArray(listing && listing.entries) ? listing.entries : [];
+  const order = Array.isArray(listing && listing.selection_order)
+    ? listing.selection_order
+    : entries.map((e) => e.id);
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const seen = new Set();
+  const result = [];
+  for (const id of order) {
+    if (byId.has(id) && !seen.has(id)) {
+      seen.add(id);
+      result.push(byId.get(id));
+    }
+  }
+  for (const e of entries) if (!seen.has(e.id)) result.push(e);
+  return result;
+}
+
+/**
+ * Main / Secondary の select を UpscalerListing で埋める。
+ * - 全 entries を selection_order 順に option 化する（disabled にしない）。
+ * - Main 既定: 直前選択 → 復元値 → 最初の Present → 先頭。
+ * - Secondary は先頭に「（なし）」を置き、直前選択が残っていれば維持する。
+ */
+function populateUpscalerSelects(listing) {
+  const entries = orderedUpscalerEntries(listing);
+  upscaleState.entries = entries;
+  const prevMain = upscaleEls.mainSelect.value;
+  const prevSecondary = upscaleEls.secondarySelect.value;
+  const pending = upscaleState.pendingUpscaler;
+
+  upscaleEls.mainSelect.innerHTML = "";
+  upscaleEls.secondarySelect.innerHTML = "";
+  const none = document.createElement("option");
+  none.value = "";
+  none.textContent = "（なし）";
+  upscaleEls.secondarySelect.appendChild(none);
+
+  if (entries.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "選択可能なアップスケーラーがありません";
+    opt.disabled = true;
+    opt.selected = true;
+    upscaleEls.mainSelect.appendChild(opt);
+    return;
+  }
+
+  for (const entry of entries) {
+    const label = upscalerOptionLabel(entry);
+    const m = document.createElement("option");
+    m.value = entry.id;
+    m.textContent = label;
+    upscaleEls.mainSelect.appendChild(m);
+    const s = document.createElement("option");
+    s.value = entry.id;
+    s.textContent = label;
+    upscaleEls.secondarySelect.appendChild(s);
+  }
+
+  const ids = new Set(entries.map((e) => e.id));
+  const firstPresent = entries.find((e) => e.present);
+  let main = entries[0].id;
+  if (prevMain && ids.has(prevMain)) main = prevMain;
+  else if (pending && pending.main && ids.has(pending.main)) main = pending.main;
+  else if (firstPresent) main = firstPresent.id;
+  upscaleEls.mainSelect.value = main;
+
+  upscaleEls.secondarySelect.value = ids.has(prevSecondary) ? prevSecondary : "";
+}
+
+/**
+ * list_upscalers を呼んで Main/Secondary の select を更新する。
+ * silent=true のときは結果欄を書き換えない（実行完了後の再取得用）。
+ */
+async function refreshUpscalers(silent) {
+  const quiet = silent === true;
+  if (!quiet) renderText(upscaleEls.result, "Upscaler 一覧を取得中…");
+  try {
+    const listing = (await invoke("list_upscalers")) || {};
+    populateUpscalerSelects(listing);
+    // 復元した Main/Secondary の選択を候補確定後に再適用する（要件 15.7）。
+    applyPendingUpscalerSelection();
+    if (quiet) return;
+    const entries = orderedUpscalerEntries(listing);
+    if (entries.length === 0) {
+      renderText(upscaleEls.result, "選択可能なアップスケーラーがありません");
+    } else {
+      const presentCount = entries.filter((e) => e.present).length;
+      renderText(
+        upscaleEls.result,
+        `アップスケーラー ${entries.length} 件（取得済み・組み込み ${presentCount} 件）`,
+        true
+      );
+    }
+  } catch (err) {
+    if (!quiet) renderError(upscaleEls.result, err);
+  }
+}
+
+upscaleEls.refresh.addEventListener("click", refreshUpscalers);
+
+// パネル初回表示時にも一覧を取得する（タブクリックで data-panel="upscale" が
+// 表示されたら 1 度だけ list_upscalers を呼ぶ）。
+let upscalerListLoaded = false;
+for (const tab of document.querySelectorAll('.ops-tab[data-tab="upscale"]')) {
+  tab.addEventListener("click", () => {
+    if (upscalerListLoaded) return;
+    upscalerListLoaded = true;
+    refreshUpscalers();
+  });
+}
+
+// ---- アップスケールパネルの初期化 ----
+// 最後に使った設定を復元する（要件 15.7）。復元内で updateUpscaleSource /
+// updateUpscaleMode / Secondary_Rate ラベルも同期するため、復元後は既定の初期化を
+// 重ねて呼ばない。保存値が無い（初回）場合は既定表示のまま初期化する。
+restoreUpscaleSettings();
+updateUpscaleSource();
+updateUpscaleMode();
+upscaleEls.secondaryRateValue.textContent = Number(
+  upscaleEls.secondaryRate.value
+).toFixed(2);
+
+// ===========================================================================
+// タスク 8.2: モデル管理タブ — サブタブ（Tagger / Upscaler）と Upscaler 一覧・DL
+//
+// Rust コマンド:
+// - list_upscalers() → UpscalerListing { entries, selection_order, model_dir_present }
+// - spawn_upscaler_download({ upscalerId, operationId })  別スレッド起動
+// - cancel_operation({ operationId })
+// イベント: upscaler://download-progress（UpscalerDownloadProgress）
+// ===========================================================================
+
+// ---- サブタブ（要件 6.4〜6.6） ----
+
+const MODEL_SUBTABS = ["tagger", "upscaler"];
+/** 選択中のサブタブ。常に MODEL_SUBTABS のいずれか 1 つ。 */
+let modelSubTab = "tagger";
+
+/** サブタブを選択する。aria-selected / tabindex / hidden / .active を一括更新する。 */
+function selectModelSubTab(name) {
+  if (!MODEL_SUBTABS.includes(name)) name = modelSubTab;
+  modelSubTab = name;
+  for (const n of MODEL_SUBTABS) {
+    const tab = document.getElementById("model-subtab-" + n);
+    const panel = document.getElementById("model-subpanel-" + n);
+    const selected = n === name;
+    if (tab) {
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
+      tab.tabIndex = selected ? 0 : -1;
+      tab.classList.toggle("active", selected);
+    }
+    // DOM は破棄せず hidden のみ切り替える（進行中 DL の表示を保つ）。
+    if (panel) panel.hidden = !selected;
+  }
+}
+
+for (const n of MODEL_SUBTABS) {
+  const tab = document.getElementById("model-subtab-" + n);
+  if (!tab) continue;
+  tab.addEventListener("click", () => selectModelSubTab(n));
+  tab.addEventListener("keydown", (e) => {
+    const i = MODEL_SUBTABS.indexOf(n);
+    let next = null;
+    if (e.key === "ArrowRight") next = MODEL_SUBTABS[(i + 1) % MODEL_SUBTABS.length];
+    else if (e.key === "ArrowLeft")
+      next = MODEL_SUBTABS[(i - 1 + MODEL_SUBTABS.length) % MODEL_SUBTABS.length];
+    if (next === null) return;
+    e.preventDefault();
+    selectModelSubTab(next);
+    document.getElementById("model-subtab-" + next)?.focus();
+  });
+}
+selectModelSubTab(modelSubTab);
+
+// ---- Upscaler 一覧と DL ----
+
+const upscalerCatalogEl = document.getElementById("upscaler-catalog");
+const upscalerResultEl = document.getElementById("upscaler-result");
+
+/**
+ * 進行状態。upscalerDownloads[id] = {
+ *   operationId, status("downloading"|"failed"|"cancelled"),
+ *   percent(null=不明), bytesDone, bytesTotal, error, unlisten
+ * }。一覧の再描画・サブタブ切替後も行へ復元する。完了時は削除する。
+ */
+const upscalerDownloads = {};
+
+/** バイト数を人間可読にする。 */
+function formatBytes(n) {
+  if (!Number.isFinite(n) || n < 0) return "0 B";
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KiB";
+  return (n / (1024 * 1024)).toFixed(1) + " MiB";
+}
+
+/** 1 エントリ分の行を構築する（進捗状態は applyUpscalerDownloadState で復元）。 */
+function buildUpscalerRow(entry) {
+  const row = document.createElement("div");
+  row.className = "model-row";
+  row.dataset.upscalerId = entry.id;
+
+  const info = document.createElement("div");
+  info.className = "model-info";
+  const name = document.createElement("span");
+  name.className = "model-name";
+  name.textContent = entry.display_name;
+  name.title = entry.id;
+  const scale = document.createElement("span");
+  scale.className = "model-family";
+  scale.textContent = entry.scale + "x";
+  info.appendChild(name);
+  info.appendChild(scale);
+  row.appendChild(info);
+
+  const badge = document.createElement("span");
+  if (!entry.downloadable) {
+    badge.className = "model-badge present";
+    badge.textContent = "組み込み（取得不要）";
+  } else {
+    badge.className = "model-badge " + (entry.present ? "present" : "not-present");
+    badge.textContent = entry.present ? "取得済み" : "未取得";
+  }
+  row.appendChild(badge);
+
+  if (entry.check_error) {
+    const warn = document.createElement("span");
+    warn.className = "inline-note";
+    warn.textContent = "判定不能: " + entry.check_error;
+    row.appendChild(warn);
+  }
+
+  if (entry.downloadable) {
+    const actions = document.createElement("div");
+    actions.className = "model-actions";
+    const dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.className = "model-download-btn";
+    dlBtn.textContent = entry.present ? "再ダウンロード" : "ダウンロード";
+    dlBtn.addEventListener("click", () => startUpscalerDownload(entry.id));
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "model-cancel-btn danger";
+    cancelBtn.textContent = "キャンセル";
+    cancelBtn.disabled = true;
+    cancelBtn.addEventListener("click", () => cancelUpscalerDownload(entry.id));
+    actions.appendChild(dlBtn);
+    actions.appendChild(cancelBtn);
+    row.appendChild(actions);
+
+    const progWrap = document.createElement("div");
+    progWrap.className = "model-progress-wrap";
+    const prog = document.createElement("progress");
+    prog.className = "model-progress";
+    prog.max = 100;
+    prog.value = 0;
+    prog.hidden = true;
+    const progText = document.createElement("span");
+    progText.className = "model-progress-text inline-note";
+    progWrap.appendChild(prog);
+    progWrap.appendChild(progText);
+    row.appendChild(progWrap);
+
+    applyUpscalerDownloadState(row, entry.id);
+  }
+  return row;
+}
+
+/** upscalerDownloads[id] の状態を行の DL 要素へ反映する。 */
+function applyUpscalerDownloadState(row, id) {
+  const dlBtn = row.querySelector(".model-download-btn");
+  const cancelBtn = row.querySelector(".model-cancel-btn");
+  const prog = row.querySelector(".model-progress");
+  const progText = row.querySelector(".model-progress-text");
+  if (!dlBtn || !cancelBtn || !prog || !progText) return;
+  const st = upscalerDownloads[id];
+  const active = !!st && st.status === "downloading";
+  dlBtn.disabled = active;
+  cancelBtn.disabled = !active;
+  if (!st) {
+    prog.hidden = true;
+    progText.textContent = "";
+    return;
+  }
+  if (st.status === "downloading") {
+    prog.hidden = false;
+    if (st.percent == null) {
+      // 総量不明: 不確定表示（value 属性を外す）+ 取得バイト数。
+      prog.removeAttribute("value");
+      progText.textContent = formatBytes(st.bytesDone) + " 取得済み";
+    } else {
+      prog.value = st.percent;
+      progText.textContent = st.percent + "%";
+    }
+  } else {
+    prog.hidden = true;
+    progText.textContent =
+      st.status === "cancelled"
+        ? "キャンセルしました"
+        : "失敗: " + formatError(st.error);
+  }
+}
+
+function updateUpscalerRowById(id) {
+  for (const row of upscalerCatalogEl.querySelectorAll(".model-row")) {
+    if (row.dataset.upscalerId === id) applyUpscalerDownloadState(row, id);
+  }
+}
+
+function releaseUpscalerListener(st) {
+  if (st && st.unlisten) {
+    try {
+      st.unlisten();
+    } catch {
+      /* 解除失敗は無視 */
+    }
+    st.unlisten = null;
+  }
+}
+
+/** upscaler://download-progress の 1 件を state へ反映する。 */
+function handleUpscalerDownloadEvent(id, p) {
+  const st = upscalerDownloads[id];
+  if (!st || p.operation_id !== st.operationId) return;
+  if (p.status === "completed") {
+    releaseUpscalerListener(st);
+    delete upscalerDownloads[id];
+    refreshUpscalerCatalog();
+    return;
+  }
+  if (p.status === "failed" || p.status === "cancelled") {
+    releaseUpscalerListener(st);
+    st.status = p.status;
+    st.error = p.error || null;
+    updateUpscalerRowById(id);
+    return;
+  }
+  st.status = "downloading";
+  st.percent = p.percent == null ? null : p.percent;
+  st.bytesDone = p.bytes_done || 0;
+  st.bytesTotal = p.bytes_total == null ? null : p.bytes_total;
+  updateUpscalerRowById(id);
+}
+
+async function startUpscalerDownload(id) {
+  const cur = upscalerDownloads[id];
+  if (cur && cur.status === "downloading") return;
+  releaseUpscalerListener(cur);
+  const operationId = "upscaler-download-" + id + "-" + Date.now();
+  const st = {
+    operationId,
+    status: "downloading",
+    percent: 0,
+    bytesDone: 0,
+    bytesTotal: null,
+    error: null,
+    unlisten: null,
+  };
+  try {
+    st.unlisten = await tauriEvent.listen("upscaler://download-progress", (evt) =>
+      handleUpscalerDownloadEvent(id, evt.payload || {})
+    );
+  } catch (err) {
+    renderError(upscalerResultEl, err);
+    return;
+  }
+  upscalerDownloads[id] = st;
+  updateUpscalerRowById(id);
+  try {
+    // 別スレッドで spawn し即戻る。以降は進捗イベントで状態を更新する。
+    await invoke("spawn_upscaler_download", { upscalerId: id, operationId });
+  } catch (err) {
+    releaseUpscalerListener(st);
+    st.status = "failed";
+    st.error = err;
+    updateUpscalerRowById(id);
+    renderError(upscalerResultEl, err);
+  }
+}
+
+async function cancelUpscalerDownload(id) {
+  const st = upscalerDownloads[id];
+  if (!st || st.status !== "downloading") return;
+  try {
+    await invoke("cancel_operation", { operationId: st.operationId });
+    renderText(upscalerResultEl, "キャンセルを要求しました");
+  } catch (err) {
+    renderError(upscalerResultEl, err);
+  }
+  // 状態の確定は cancelled イベントで行う。
+}
+
+/** list_upscalers を取得して一覧を定義順に描画する。 */
+async function refreshUpscalerCatalog() {
+  try {
+    const listing = (await invoke("list_upscalers")) || {};
+    const entries = Array.isArray(listing.entries) ? listing.entries : [];
+    upscalerCatalogEl.innerHTML = "";
+    if (entries.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "inline-note";
+      empty.textContent = "利用可能なアップスケーラーがありません";
+      upscalerCatalogEl.appendChild(empty);
+      renderText(upscalerResultEl, "");
+      return;
+    }
+    for (const e of entries) upscalerCatalogEl.appendChild(buildUpscalerRow(e));
+    const presentCount = entries.filter((e) => e.present).length;
+    renderText(
+      upscalerResultEl,
+      `アップスケーラー ${entries.length} 件（取得済み・組み込み ${presentCount} 件）`,
+      true
+    );
+  } catch (err) {
+    renderError(upscalerResultEl, err);
+  }
+}
+
+document
+  .getElementById("upscaler-refresh")
+  ?.addEventListener("click", refreshUpscalerCatalog);
+
+// モデル管理タブの初回表示時に 1 度だけ読み込む。
+let upscalerCatalogLoaded = false;
+for (const tab of document.querySelectorAll('.ops-tab[data-tab="model"]')) {
+  tab.addEventListener("click", () => {
+    if (upscalerCatalogLoaded) return;
+    upscalerCatalogLoaded = true;
+    refreshUpscalerCatalog();
+  });
+}

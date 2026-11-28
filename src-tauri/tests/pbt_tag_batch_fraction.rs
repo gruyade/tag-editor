@@ -103,6 +103,7 @@ fn filter_with(fraction: f32, keep: &HashSet<String>, additional: &HashSet<Strin
         additional: additional.iter().cloned().collect(),
         confidence_threshold: 0.0,
         fraction_threshold: fraction,
+        normalize_booru: false,
     }
 }
 

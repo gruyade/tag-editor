@@ -377,6 +377,7 @@ mod catalog_tests {
 
 use crate::error::{AppError, AppResult};
 use crate::models::{ChannelOrder, LabelDef, LoadedModel, TagCategory};
+use crate::services::ort_runtime;
 
 /// ローカルモデル読込の既定入力サイズ（WD14 系: 448）。
 const DEFAULT_INPUT_SIZE: u32 = 448;
@@ -600,10 +601,13 @@ pub fn load_variant(variant_dir: &Path) -> AppResult<LoadedModel> {
     let labels = parse_tag_definition(&tagdef_path)?;
 
     // 3) ONNX セッションを構築する（構築失敗は 15.6 のエラー）。
-    let session = build_session(&onnx_path)?;
+    // GPU（DirectML）を優先し、失敗時は CPU へフォールバックする。
+    let ort_runtime::OrtSession { session, backend } =
+        ort_runtime::build_session(&onnx_path, ort_runtime::device_policy_from_env())?;
 
     Ok(LoadedModel {
         session,
+        backend,
         input_size: DEFAULT_INPUT_SIZE,
         channel_order: DEFAULT_CHANNEL_ORDER,
         labels,
@@ -636,78 +640,6 @@ fn find_tag_definition(dir: &Path) -> Option<std::path::PathBuf> {
     }
 
     csv.or(json)
-}
-
-/// ONNX Runtime 共有ライブラリのファイル名（OS ごと）。
-#[cfg(target_os = "windows")]
-const ORT_DYLIB_FILENAME: &str = "onnxruntime.dll";
-#[cfg(target_os = "linux")]
-const ORT_DYLIB_FILENAME: &str = "libonnxruntime.so";
-#[cfg(target_os = "macos")]
-const ORT_DYLIB_FILENAME: &str = "libonnxruntime.dylib";
-
-/// ONNX Runtime 共有ライブラリのパスを解決する。
-///
-/// 探索順序:
-/// 1. 環境変数 `ORT_DYLIB_PATH`（CI・開発時の明示指定用。ファイルそのものへの
-///    パス、またはディレクトリへのパスのいずれも受け付ける）。
-/// 2. 実行ファイルと同じディレクトリ（配布時にランタイムを同梱するレイアウト）。
-///
-/// いずれも見つからない場合は `None` を返し、呼び出し側は `ort` 既定の
-/// システム検索へフォールバックする。
-fn resolve_ort_dylib_path() -> Option<std::path::PathBuf> {
-    if let Ok(configured) = std::env::var("ORT_DYLIB_PATH") {
-        let configured = std::path::PathBuf::from(configured);
-        let candidate = if configured.is_dir() {
-            configured.join(ORT_DYLIB_FILENAME)
-        } else {
-            configured
-        };
-        if candidate.is_file() {
-            return Some(candidate);
-        }
-    }
-
-    let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    let candidate = exe_dir.join(ORT_DYLIB_FILENAME);
-    candidate.is_file().then_some(candidate)
-}
-
-/// `ort`（ONNX Runtime、`load-dynamic`）をプロセス内で一度だけ初期化する。
-///
-/// `ort` は共有ライブラリを動的ロードする（`load-dynamic` 機能）。ライブラリの
-/// 場所を [`ort::init_from`] で明示的に教えずに `Session::builder()` を呼ぶと、
-/// ランタイムが見つからない環境（CI 等）で `ort` 内部の Mutex が poison した
-/// まま unwind 不能な panic を起こしプロセスが異常終了する（Linux: SIGABRT、
-/// Windows: STATUS_STACK_BUFFER_OVERRUN として観測された）。
-///
-/// [`resolve_ort_dylib_path`] でライブラリが見つかった場合のみ `init_from` を
-/// 呼ぶ。見つからない場合は明示初期化をスキップし、`ort` 既定のシステム検索に
-/// 委ねる（従来の挙動を保つ）。`OnceLock` によりプロセス内で一度だけ実行される
-/// ことを保証する（`ort` の要件: 他の `ort` API 使用前に一度だけ呼ぶ）。
-fn ensure_ort_initialized() {
-    static INIT: std::sync::OnceLock<()> = std::sync::OnceLock::new();
-    INIT.get_or_init(|| {
-        if let Some(dylib_path) = resolve_ort_dylib_path() {
-            if let Ok(builder) = ort::init_from(&dylib_path) {
-                builder.commit();
-            }
-        }
-    });
-}
-
-/// `.onnx` ファイルから ONNX 推論セッションを構築する。
-///
-/// 実 `ort::Session` の構築で、共有ライブラリ（`load-dynamic`）を要する。構築に
-/// 失敗した場合は要件 15.6 に従い `Err(ModelLoad)` を返す（推論は無効のまま）。
-fn build_session(onnx_path: &Path) -> AppResult<ort::session::Session> {
-    ensure_ort_initialized();
-    ort::session::Session::builder()
-        .and_then(|mut b| b.commit_from_file(onnx_path))
-        .map_err(|e| {
-            AppError::model_load(format!("ONNX セッションを構築できません: {e}"))
-                .with_path(onnx_path.to_string_lossy().into_owned())
-        })
 }
 
 #[cfg(test)]
@@ -864,7 +796,7 @@ mod load_variant_tests {
         // .onnx とタグ定義の対は揃うが、.onnx の中身が不正。
         // ONNX ランタイム（load-dynamic の共有ライブラリ）が利用可能な環境では
         // セッション構築が失敗し ModelLoad になる。ランタイム不在の環境でも
-        // build_session は Err を返すため、いずれにせよ Err(ModelLoad) を期待する。
+        // ort_runtime::build_session は Err を返すため、いずれにせよ Err(ModelLoad) を期待する。
         let dir = tempdir().unwrap();
         fs::write(dir.path().join("model.onnx"), b"not a real onnx model").unwrap();
         fs::write(
@@ -1743,7 +1675,7 @@ mod model_error_paths_tests {
     /// タグ定義欠落（.onnx はあるがタグ定義が無い）が Err(ModelLoad) になり、
     /// LoadedModel が得られないことを確認する。
     ///
-    /// この経路は `onnx_with_tagdef` の対が成立しないため `build_session`
+    /// X
     /// （実 ort::Session 構築）へ到達せず、ONNX Runtime の有無に関わらず
     /// 安全に実行できる。
     #[test]
@@ -2320,5 +2252,35 @@ mod presence_tests {
         let presence = catalog_presence(base.path(), &catalog);
         assert_eq!(presence.len(), 3);
         assert!(presence.iter().all(|p| !p.present));
+    }
+}
+
+/// hf-hub 経路の実接続テスト（`#[ignore]`、CI では実行しない）。
+///
+/// 組み込みカタログの WD14 リポジトリから小さな公開ファイル（`selected_tags.csv`）を
+/// 取得し、TLS/証明書エラー（UnknownIssuer 等）で失敗しないことを確認する。
+/// `HfHubDownloader` と同じ `ApiBuilder` 構築方法を使い、キャッシュ先のみ
+/// テンポラリへ差し替えてユーザーのキャッシュを汚さない。
+/// 実行: `cargo test --lib -- --ignored hf_hub_real_tls_fetch`
+#[cfg(test)]
+mod hf_hub_real_tls_tests {
+    #[test]
+    #[ignore = "実ネットワーク接続が必要"]
+    fn hf_hub_real_tls_fetch() {
+        let cache = tempfile::tempdir().expect("テンポラリ作成");
+        let api = hf_hub::api::sync::ApiBuilder::new()
+            .with_cache_dir(cache.path().to_path_buf())
+            .build()
+            .expect("Api 構築");
+        let variant = super::builtin_catalog()
+            .into_iter()
+            .find(|v| v.id == "wd14-vit-v3")
+            .expect("カタログに wd14-vit-v3 が存在");
+        let path = api
+            .model(variant.source.repo.clone())
+            .get(&variant.source.tag_files[0])
+            .unwrap_or_else(|e| panic!("hf-hub 取得失敗（TLS/証明書エラーの疑い）: {e}"));
+        let len = std::fs::metadata(&path).expect("取得ファイル").len();
+        assert!(len > 0, "取得ファイルが空");
     }
 }

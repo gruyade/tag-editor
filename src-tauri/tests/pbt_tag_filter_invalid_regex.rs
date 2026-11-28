@@ -122,6 +122,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: 0.0,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
 
         let (filter, invalid) = compile_filter(raw);
@@ -178,6 +179,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: 0.0,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
 
@@ -200,6 +202,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: 0.0,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
 
@@ -224,6 +227,7 @@ fn mixed_example_keeps_valid_notifies_invalid() {
         additional: Vec::new(),
         confidence_threshold: 0.0,
         fraction_threshold: 0.0,
+        normalize_booru: false,
     };
     let (filter, invalid) = compile_filter(raw);
 

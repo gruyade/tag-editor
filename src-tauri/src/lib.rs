@@ -22,6 +22,11 @@ pub use app::run;
 
 pub use error::{AppError, AppErrorKind, AppResult};
 pub use models::{
-    ChannelOrder, ImageEntry, ImageTagResult, LabelDef, LoadedModel, ModelFamily, ModelSource,
-    ModelVariant, OperationReport, Progress, SortingOperation, Tag, TagCategory, TagCount,
+    ChannelOrder, EnumerationResult, Excluded, ExclusionReason, ImageEntry, ImageTagResult,
+    InferenceBackend, InferenceDevice, ItemMessage, ItemOutcome, LabelDef, LoadedModel,
+    ModelFamily, ModelSource, ModelVariant, OperationReport, PlannedItem, Preflight, Progress,
+    SortingOperation, SourceSelection, Tag, TagCategory, TagCount, UpscaleMode, UpscaleProgress,
+    UpscaleReport, UpscaleRequest, UpscaleSettings, UpscalerDevice, UpscalerDownloadProgress,
+    UpscalerDownloadStatus, UpscalerEntry, UpscalerInfo, UpscalerKind, UpscalerListing,
+    UpscalerPresence, UpscalerReady, UpscalerSource, UpscalerVariant,
 };

@@ -144,6 +144,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         prop_assert!(invalid.is_empty(), "テスト用 exclude が無効: {invalid:?}");
@@ -186,6 +187,7 @@ proptest! {
             additional: Vec::new(),
             confidence_threshold: threshold,
             fraction_threshold: 0.0,
+            normalize_booru: false,
         };
         let (filter, invalid) = compile_filter(raw);
         prop_assert!(invalid.is_empty());

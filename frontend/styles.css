@@ -489,6 +489,93 @@ hr.divider {
   margin: 2px 0;
 }
 
+/* ---- Operation_Report（Folder_Upscaling、タスク 13.4） ---- */
+/* 再実行分を区別する見出し（operation_id + タイムスタンプ）。 */
+.op-result .report-heading {
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-bottom: 6px;
+  word-break: break-all;
+}
+/* 件数チップ（対象/除外/成功/衝突/失敗/キャンセルを別々に、要件 14.5）。 */
+.op-result .report-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.op-result .report-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 12px;
+  color: var(--text);
+}
+.op-result .report-count-label {
+  color: var(--text-dim);
+}
+.op-result .report-count-value {
+  font-weight: 600;
+}
+/* 分類ごとの色付け（視覚的に区別しやすくする）。 */
+.op-result .report-count.c-succeeded {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.op-result .report-count.c-failed {
+  color: var(--err);
+  border-color: var(--err);
+}
+.op-result .report-count.c-conflicted,
+.op-result .report-count.c-cancelled {
+  color: #d7a65b;
+  border-color: #d7a65b;
+}
+/* 対象 0 件（選択0/空/全除外）は成功と視覚的に区別する（要件 14.7）。 */
+.op-result.report-empty .report-empty-note {
+  color: #d7a65b;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+/* メッセージ（入力パス→出力パス・理由、要件 14.6）。 */
+.op-result .report-messages {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.op-result .report-message {
+  padding: 4px 0;
+  border-top: 1px solid var(--border);
+}
+.op-result .report-message-paths {
+  font-size: 12px;
+  color: var(--text);
+  word-break: break-all;
+}
+.op-result .report-input-path {
+  color: var(--text);
+}
+.op-result .report-path-arrow {
+  color: var(--text-dim);
+}
+.op-result .report-output-path {
+  color: var(--text-dim);
+}
+.op-result .report-message-reason {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.op-result .report-error {
+  color: var(--err);
+}
+
 /* 集計リスト */
 .agg-list {
   max-height: 160px;
@@ -542,6 +629,35 @@ hr.divider {
   font-size: 12px;
   word-break: break-all;
   user-select: text;
+}
+/* モデル管理サブタブ（Tagger / Upscaler、要件 6.1〜6.3）。 */
+.model-subtabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+.model-subtab {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  border-bottom: none;
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.model-subtab:hover:not(.active) {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.model-subtab.active {
+  color: var(--text);
+  background: var(--panel-2);
+  border-color: var(--border);
+}
+/* hidden を確実に効かせる。 */
+.model-subpanel[hidden] {
+  display: none;
 }
 .model-catalog {
   display: flex;
@@ -691,4 +807,34 @@ hr.divider {
   .overview-cols {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---- アップスケール（Folder_Upscaling、要件 1.1〜1.7, 3.5） ---- */
+/* 入力元ラジオ・方式ラジオ・各入力は既存の .sub / .field-row / .inline-label を
+   流用する。方式切替で非表示にする行は [hidden] を効かせる（.field-row は
+   display:flex を持つため、hidden 指定を明示的に打ち消す必要がある）。 */
+/* Scale_To の両方 0 エラー（要件 1.8） */
+.field-error {
+  color: var(--err);
+  margin: 0;
+  flex-basis: 100%;
+}
+.field-error[hidden] {
+  display: none;
+}
+
+#upscale-by-fields[hidden],
+#upscale-to-fields[hidden] {
+  display: none;
+}
+/* Secondary_Rate のスライダ値表示を固定幅にして揺れを防ぐ。 */
+#upscale-secondary-rate-value {
+  min-width: 3em;
+  display: inline-block;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+/* 入力元の Input_Folder テキスト欄は Current_Folder 選択時に無効化される。 */
+#upscale-input-folder:disabled {
+  opacity: 0.5;
 }

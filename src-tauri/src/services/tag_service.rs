@@ -27,6 +27,7 @@
 
 use std::path::Path;
 
+use crate::logic::tag_format::{normalize_booru, parse_confidence};
 use crate::logic::tag_ops;
 use crate::models::OperationReport;
 use crate::services::tag_file;
@@ -138,6 +139,31 @@ pub fn dedup_tags<P: AsRef<Path>>(targets: &[P]) -> OperationReport {
     run_bulk(targets, |existing| tag_ops::dedup_tags(&existing))
 }
 
+/// 複数の Image_File のタグを Booru_Format へ一括正規化する。
+///
+/// 各対象の Tag_File の各タグへ [`normalize_booru`] を適用して書き戻す
+/// （`_`→空白、未エスケープの `(` `)` をエスケープ）。冪等で、Tag_File が
+/// 無い対象は空の Tag_File が新規作成される点は他の一括操作と同じ。
+///
+/// 信頼度付きトークン（`(tag:0.9)`）は括弧が構文の一部のため変更しない。
+///
+/// # 引数
+/// - `targets`: 対象 Image_File のパス列。空なら未実行＋通知。
+pub fn normalize_booru_tags<P: AsRef<Path>>(targets: &[P]) -> OperationReport {
+    run_bulk(targets, |existing| {
+        existing
+            .iter()
+            .map(|token| {
+                if parse_confidence(token).confidence.is_some() {
+                    token.clone()
+                } else {
+                    normalize_booru(token)
+                }
+            })
+            .collect()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -147,6 +173,34 @@ mod tests {
     /// 指定 Image_File パスに対応する Tag_File（`<basename>.txt`）を読み出す。
     fn read_raw(image: &Path) -> String {
         fs::read_to_string(image.with_extension("txt")).unwrap()
+    }
+
+    #[test]
+    fn normalize_booru_converts_and_is_idempotent() {
+        let dir = tempdir().unwrap();
+        let image = dir.path().join("n.png");
+        fs::write(
+            image.with_extension("txt"),
+            "hatsune_miku, kagamine_rin_(vocaloid), a \\(b\\), ^_^, (smile:0.9)",
+        )
+        .unwrap();
+
+        let report = normalize_booru_tags(&[&image]);
+        assert_eq!(report.succeeded, 1);
+        let expected = "hatsune miku, kagamine rin \\(vocaloid\\), a \\(b\\), ^_^, (smile:0.9)";
+        assert_eq!(read_raw(&image), expected);
+
+        // 2 回目は変化しない。
+        normalize_booru_tags(&[&image]);
+        assert_eq!(read_raw(&image), expected);
+    }
+
+    #[test]
+    fn normalize_booru_no_targets_reports_message() {
+        let targets: [&Path; 0] = [];
+        let report = normalize_booru_tags(&targets);
+        assert_eq!(report.succeeded, 0);
+        assert_eq!(report.messages.len(), 1);
     }
 
     #[test]
